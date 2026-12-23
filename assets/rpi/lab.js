@@ -7,18 +7,19 @@ import { fitBoard } from '../ardu/fit.js';
 import { createPython, josa } from './py.js';
 import { makeGpio, importHint, whyMissing } from './gpio.js';
 import { MISSIONS } from './missions.js';
+import * as track from '../track/track.js';
 import { pyEditor } from './editor.js';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
 const store = {
-  get(k, d) { try { const v = localStorage.getItem('rpi-' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem('rpi-' + k, JSON.stringify(v)); } catch (e) { /* 저장 못 해도 계속 */ } }
+  get(k, d) { try { const v = track.box().getItem('rpi-' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { track.box().setItem('rpi-' + k, JSON.stringify(v)); } catch (e) { /* 저장 못 해도 계속 */ } }
 };
 
 let mi = store.get('m', 0);
 if (!(mi >= 0 && mi < MISSIONS.length)) mi = 0;
-const solved = store.get('solved', {});
+const solved = track.joined() ? track.solvedOf('rpi') : store.get('solved', {});
 const ckt = { parts: [], wires: [] };
 
 /* ---------- 핀과 회로 ---------- */
@@ -393,7 +394,8 @@ function frame(t) {
   if (running && checker && !ckt.parts.some(p => p.over) && checker({ t: t - t0, parts: ckt.parts, res: res.short ? null : res })) {
     checker = null;
     const M = MISSIONS[mi];
-    solved[M.key] = true; store.set('solved', solved);
+    solved[M.key] = true; if (!track.joined()) store.set('solved', solved);
+    track.done('rpi', M.key); // 수업에 들어와 있으면 선생님께 기록
     renderMis(); say(M.ok, 'ok');
   }
 }

@@ -5,6 +5,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { Line2 } from 'three/addons/lines/Line2.js';
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
+import * as track from './track/track.js';
 
 /* ---------- 해와 발전량 ---------- */
 const D2R = Math.PI / 180, LAT = 36.5 * D2R;
@@ -72,7 +73,8 @@ const MISSIONS = [
 ];
 const st = { m: 0, season: 'equinox', az: 90, tilt: 30, hour: 12, normal: false };
 const recs = MISSIONS.map(() => []);
-const solved = {};
+const KEYS = ['dir', 'spring', 'summer', 'winter'], solved = {}; // KEYS: 선생님께 기록하는 미션 이름(track/acts.js와 같게)
+if (track.joined()) { const s = track.solvedOf('solar'); KEYS.forEach((k, i) => { if (s[k]) solved[i] = true; }); }
 let measuring = null, playing = false;
 
 /* ---------- 3D 장면 ---------- */
@@ -473,7 +475,7 @@ $('check').addEventListener('click', () => {
     const dirs = new Set(list.map(r => r.az));
     if (dirs.size < 3) { say('방향을 바꿔 가며 세 번 이상 재 보세요.', 'bad'); return; }
     if (!dirs.has(180)) { say('아직 재 보지 않은 방향도 재 보세요.', 'bad'); return; }
-    solved[st.m] = true; syncControls();
+    solved[st.m] = true; track.done('solar', KEYS[st.m]); syncControls();
     say('정답! 남쪽을 볼 때 가장 많이 만들어요. 🎉<br><span class="sub">우리나라에서는 해가 남쪽 하늘을 지나가거든요.</span>', 'ok');
     return;
   }
@@ -488,7 +490,7 @@ $('check').addEventListener('click', () => {
   }
   if (upper == null && best < 90) { say(`${best}°보다 더 세운 것도 재 봐야 가장 큰지 알 수 있어요.`, 'bad'); return; }
   if (lower == null && best > 0) { say(`${best}°보다 더 눕힌 것도 재 봐야 가장 큰지 알 수 있어요.`, 'bad'); return; }
-  solved[st.m] = true; syncControls();
+  solved[st.m] = true; track.done('solar', KEYS[st.m]); syncControls();
   const why = {
     equinox: '1년 내내 그대로 둔다면 이 정도 각도가 알맞아요.',
     summer: '해가 높이 뜨는 여름에는 패널을 눕혀야 햇빛을 정면으로 받아요.',

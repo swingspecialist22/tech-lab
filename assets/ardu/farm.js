@@ -3,12 +3,13 @@ import { Runner, PWM, CodeError } from './interp.js';
 import { SPRING, WEATHER, HEADS, newFarm, step, status, result } from './farm-sim.js';
 import { FW, FH, drawFarm, drawChart } from './farm-draw.js';
 import { MISSIONS, FREE_WX } from './farm-missions.js';
+import * as track from '../track/track.js';
 import { makeEditor } from './editor.js';
 
 const $ = id => document.getElementById(id);
 const store = {
-  get(k, d) { try { const v = localStorage.getItem('farm-' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem('farm-' + k, JSON.stringify(v)); } catch (e) { /* 저장 못 해도 계속 */ } }
+  get(k, d) { try { const v = track.box().getItem('farm-' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { track.box().setItem('farm-' + k, JSON.stringify(v)); } catch (e) { /* 저장 못 해도 계속 */ } }
 };
 const won = n => n.toLocaleString('ko-KR') + '원';
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -16,7 +17,7 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 let tab = store.get('tab', 'code') === 'game' ? 'game' : 'code';
 let mi = store.get('m', 0);
 if (!(mi >= 0 && mi < MISSIONS.length)) mi = 0;
-const solved = store.get('solved', {});
+const solved = track.joined() ? track.solvedOf('farm') : store.get('solved', {});
 let wx = store.get('wx', 'S');
 if (!FREE_WX[wx]) wx = 'S';
 let fast = !!store.get('fast', false);
@@ -197,7 +198,8 @@ function judge() {
   if (why) { halt(); say(why); return; }
   if (farm.t >= 6 + 24 * M.len) {
     farm.ended = true; halt();
-    solved[M.key] = true; store.set('solved', solved);
+    solved[M.key] = true; if (!track.joined()) store.set('solved', solved);
+    track.done('farm', M.key); // 수업에 들어와 있으면 선생님께 기록
     renderMis();
     say(typeof M.ok === 'function' ? M.ok(farm) : M.ok, 'ok');
   }

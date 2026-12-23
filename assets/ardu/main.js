@@ -4,19 +4,20 @@ import { solve, pinName, KINDS } from './circuit.js';
 import { createView } from './view.js';
 import { fitBoard } from './fit.js';
 import { MISSIONS } from './missions.js';
+import * as track from '../track/track.js';
 
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 // 저항을·버튼을 / LED를·부저를 (받침이 있으면 을)
 const eul = w => { const c = w.charCodeAt(w.length - 1) - 0xAC00; return w + (c >= 0 && c < 11172 && c % 28 ? '을' : '를'); };
 const store = {
-  get(k, d) { try { const v = localStorage.getItem('ardu-' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem('ardu-' + k, JSON.stringify(v)); } catch (e) { /* 저장 못 해도 계속 */ } }
+  get(k, d) { try { const v = track.box().getItem('ardu-' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { track.box().setItem('ardu-' + k, JSON.stringify(v)); } catch (e) { /* 저장 못 해도 계속 */ } }
 };
 
 let mi = store.get('m', 0);
 if (!(mi >= 0 && mi < MISSIONS.length)) mi = 0;
-const solved = store.get('solved', {});
+const solved = track.joined() ? track.solvedOf('ardu') : store.get('solved', {});
 const ckt = { parts: [], wires: [] };
 
 /* ---------- 핀과 회로 ---------- */
@@ -385,7 +386,8 @@ function frame(t) {
   if (running && checker && !ckt.parts.some(p => p.over) && checker({ t: t - t0, parts: ckt.parts, res: res.short ? null : res })) {
     checker = null;
     const M = MISSIONS[mi];
-    solved[M.key] = true; store.set('solved', solved);
+    solved[M.key] = true; if (!track.joined()) store.set('solved', solved);
+    track.done('ardu', M.key); // 수업에 들어와 있으면 선생님께 기록
     renderMis(); say(M.ok, 'ok');
   }
 }

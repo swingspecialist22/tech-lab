@@ -11,16 +11,17 @@ import { pyEditor } from './editor.js';
 import { makeTeacher, makeCamera } from './teach.js';
 import { W, H, makeField, blocked, sonar, signAhead, frontPoint, drawRover, VIEW } from './rover-sim.js';
 import { MISSIONS, PROMISE, CARD_NAMES } from './rover-missions.js';
+import * as track from '../track/track.js';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const store = {
-  get(k, d) { try { const v = localStorage.getItem('rover-' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem('rover-' + k, JSON.stringify(v)); } catch (e) { /* 저장 못 해도 계속 */ } }
+  get(k, d) { try { const v = track.box().getItem('rover-' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { track.box().setItem('rover-' + k, JSON.stringify(v)); } catch (e) { /* 저장 못 해도 계속 */ } }
 };
 let mi = store.get('m', 0);
 if (!(mi >= 0 && mi < MISSIONS.length)) mi = 0;
-const solved = store.get('solved', {});
+const solved = track.joined() ? track.solvedOf('rover') : store.get('solved', {});
 const M = () => MISSIONS[mi];
 
 /* ---------- 알림 ---------- */
@@ -547,7 +548,8 @@ function frame(now) {
     };
     const r = M().check(s);
     if (r && r.ok) {
-      solved[M().key] = true; store.set('solved', solved);
+      solved[M().key] = true; if (!track.joined()) store.set('solved', solved);
+      track.done('rover', M().key); // 수업에 들어와 있으면 선생님께 기록
       halt(); renderMis(); say(M().ok, 'ok');
     } else if (r && r.hint && r.hint !== lastHint) { lastHint = r.hint; say(r.hint); }
   }

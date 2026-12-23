@@ -3,7 +3,15 @@
 export const ACTS = [
   { unit: '건설', id: 'quake', href: 'construct/quake.html', name: '지진에 견디는 건물', mis: [['sway', '높이와 흔들림'], ['weak', '약한 층'], ['three', '세 가지 방법'], ['design', '설계 도전']] },
   { unit: '건설', id: 'order', href: 'construct/order.html', name: '건물 짓는 순서', mis: [['order', '순서 맞추기'], ['wait', '콘크리트 굳히기'], ['plan', '공사 기간 줄이기']] },
-  { unit: '건설', id: 'road', href: 'construct/road.html', name: '산 넘어 도로 내기', mis: [['slope', '길 잇기'], ['soil', '흙 맞추기'], ['cost', '터널과 다리']] }
+  { unit: '건설', id: 'road', href: 'construct/road.html', name: '산 넘어 도로 내기', mis: [['slope', '길 잇기'], ['soil', '흙 맞추기'], ['cost', '터널과 다리']] },
+  { unit: '에너지', id: 'town', href: 'energy/town.html', name: '우리 마을 전기 만들기', mis: [['s1', '1단계 맑은 날'], ['s2', '2단계 흐린 날까지'], ['s3', '3단계 바람 없는 날까지']] },
+  { unit: '에너지', id: 'solar', href: 'energy/solar.html', name: '태양광 패널 실험', mis: [['dir', '방향 찾기'], ['spring', '봄·가을 각도'], ['summer', '여름 각도'], ['winter', '겨울 각도']] },
+  { unit: '에너지', id: 'wind', href: 'energy/wind.html', name: '풍력 발전기 실험', mis: [['wind', '바람 세기'], ['len', '날개 길이'], ['pitch', '날개 각도'], ['h', '탑 높이']] },
+  { unit: '아두이노', id: 'ardu', href: 'arduino/lab.html', name: '아두이노 실습', mis: [['blink', 'LED 깜빡이기'], ['traffic', '신호등'], ['button', '버튼'], ['pot', '가변저항'], ['light', '자동 가로등'], ['buzzer', '부저'], ['servo', '서보 모터']] },
+  { unit: '아두이노', id: 'robot', href: 'arduino/robot.html', name: '라인 트레이서 로봇', mis: [['go', '앞으로 가서 멈추기'], ['stop', '정지선에서 멈추기'], ['oval', '선 따라 한 바퀴'], ['curvy', '구불구불 길'], ['stopbar', '정지선 지키기']] },
+  { unit: '아두이노', id: 'farm', href: 'arduino/farm.html', name: '스마트팜', mis: [['water', '물 주기'], ['fan', '더우면 환풍기'], ['light', '흐린 날 조명'], ['all', '스마트팜 완성']] },
+  { unit: '라즈베리파이', id: 'rpi', href: 'rpi/lab.html', name: '파이썬으로 부품 제어', mis: [['blink', 'LED 깜빡이기'], ['button', '버튼'], ['traffic', '신호등'], ['dim', 'LED 밝기'], ['bell', '초인종'], ['melody', '도레미'], ['servo', '서보 모터']] },
+  { unit: '라즈베리파이', id: 'rover', href: 'rpi/rover.html', name: 'AI 자율주행 로봇', mis: [['send', '명령 보내기'], ['sense', '거리 받기'], ['card', 'AI 카드 조종'], ['auto', '자율주행']] }
 ];
 export const UNITS = [...new Set(ACTS.map(a => a.unit))];
 export const known = id => ACTS.some(a => a.mis.some(m => a.id + '.' + m[0] === id));

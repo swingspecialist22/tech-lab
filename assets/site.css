@@ -381,7 +381,7 @@ input[type=range]:disabled { opacity: .45; }
 .st.ok { color: var(--ok); }
 .st.warn { color: var(--warn); }
 .st.bad { color: var(--bad); }
-.chart { display: block; width: 100%; height: 120px; margin-top: 8px; border-radius: 10px; background: #f4f6f9; }
+canvas.chart { display: block; width: 100%; height: 120px; margin-top: 8px; border-radius: 10px; background: #f4f6f9; }
 .clegend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 5px; font-size: 12.5px; color: var(--sub); }
 .clegend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 3px; vertical-align: -1px; }
 .rules { display: grid; gap: 8px; margin: 4px 0 12px; }
@@ -823,7 +823,8 @@ button.rd-cell { cursor: pointer; border-color: #d3d9e3; background: #fff; }
 .tk-code { font-size: 30px; line-height: 1.15; letter-spacing: .04em; font-variant-numeric: tabular-nums; margin-right: 12px; }
 .btn.bad { background: var(--bad); border-color: var(--bad); color: #fff; }
 .tk-none { margin: 0; padding: 26px 10px; text-align: center; color: var(--sub); }
-.tk-wrap { overflow-x: auto; }
+.tk-wrap { overflow-x: auto; } #units { margin-bottom: 12px; } #names span { margin-left: 8px; white-space: nowrap; }
+.tk tbody th, .tk thead tr:first-child th:first-child { position: sticky; left: 0; background: #fff; }
 table.tk { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14.5px; font-variant-numeric: tabular-nums; }
 .tk th, .tk td { padding: 2px 6px; text-align: center; border-bottom: 1px solid #eef1f5; white-space: nowrap; }
 .tk thead th { background: #fff; color: var(--sub); font-size: 13.5px; vertical-align: bottom; } .tk thead .a { color: var(--ink); border-left: 1px solid var(--line); }

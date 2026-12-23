@@ -3,13 +3,14 @@
 import { Runner, PWM, CodeError } from './interp.js';
 import { W, H, LINE, BOT, MAPS, makeWorld, newBot, step, wheelSpeed, readSensor, drawBot } from './robot-sim.js';
 import { MISSIONS, FREE_MAPS, TEST_MAPS, TEST_CODE } from './robot-missions.js';
+import * as track from '../track/track.js';
 import { DEFAULT_WIRES, TERMS, check, mapOf, codeRows, matchesCode, checklist, svgOf } from './robot-build.js';
 import { makeEditor } from './editor.js';
 
 const $ = id => document.getElementById(id);
 const store = {
-  get(k, d) { try { const v = localStorage.getItem('robot-' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem('robot-' + k, JSON.stringify(v)); } catch (e) { /* 저장 못 해도 계속 */ } }
+  get(k, d) { try { const v = track.box().getItem('robot-' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { track.box().setItem('robot-' + k, JSON.stringify(v)); } catch (e) { /* 저장 못 해도 계속 */ } }
 };
 
 let tab = store.get('tab', 'build');
@@ -18,7 +19,7 @@ let bstep = store.get('bstep', 0);
 if (![0, 1, 2].includes(bstep)) bstep = 0;
 let mi = store.get('m', 0);
 if (!(mi >= 0 && mi < MISSIONS.length)) mi = 0;
-const solved = store.get('solved', {}), best = store.get('best', {});
+const solved = track.joined() ? track.solvedOf('robot') : store.get('solved', {}), best = store.get('best', {});
 let freeMap = store.get('map', 'oval');
 if (!MAPS[freeMap]) freeMap = 'oval';
 let testMap = store.get('tmap', 'oval');
@@ -521,7 +522,8 @@ function frame(now) {
     if (r && r.ok) {
       checker = null;
       const M = MISSIONS[mi];
-      solved[M.key] = true; store.set('solved', solved);
+      solved[M.key] = true; if (!track.joined()) store.set('solved', solved);
+      track.done('robot', M.key); // 수업에 들어와 있으면 선생님께 기록
       let extra = '';
       if (M.timed) {
         const b = best[M.key];

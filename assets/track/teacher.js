@@ -7,7 +7,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&am
 const home = new URL('../../index.html', import.meta.url);
 const link = code => `${home.href.replace(/index\.html$/, '')}?c=${code}`;
 let api = null, user = null, list = [], cur = null, kids = [], unit = UNITS[0], offList = null, offKids = null, sure = null;
-try { cur = localStorage.getItem('tl-room') || null; } catch (e) { /* 계속 */ }
+try { cur = localStorage.getItem('tl-room') || null; const u = localStorage.getItem('tl-room-unit'); if (UNITS.includes(u)) unit = u; } catch (e) { /* 계속 */ }
 
 if (!on) body.innerHTML = '<section class="panel tk-empty"><p>아직 기록을 저장할 곳이 연결되지 않았어요.</p></section>';
 else import(practice ? './practice.js' : './fire.js').then(m => { api = m; api.onUser(u => { user = u; start(); }); }, () => { body.innerHTML = '<section class="panel tk-empty"><p>연결하지 못했어요. 인터넷을 확인하고 새로 고침해 보세요.</p></section>'; });
@@ -35,7 +35,7 @@ function pick(code) {
   if (shown === code && offKids) return; shown = code; if (offKids) offKids(); offKids = null; kids = []; sure = null;
   const c = list.find(x => x.code === code), r = $('room');
   if (!c) { r.innerHTML = '<section class="panel tk-empty"><p>반을 만들면 학생에게 알려 줄 수업 코드가 나와요.</p></section>'; return; }
-  r.innerHTML = `<section class="panel"><div class="tk-top"><div><small>수업 코드</small><b class="tk-code">${code.slice(0, 3)} ${code.slice(3)}</b></div><button class="btn primary" id="big">QR 띄우기</button><button class="btn" id="copy">주소 복사</button><span class="spacer"></span><span id="del"></span></div><div class="seg wrap" id="units"${UNITS.length < 2 ? ' hidden' : ''}></div><div class="tk-wrap" id="tab"></div></section>`;
+  r.innerHTML = `<section class="panel"><div class="tk-top"><div><small>수업 코드</small><b class="tk-code">${code.slice(0, 3)} ${code.slice(3)}</b></div><button class="btn primary" id="big">QR 띄우기</button><button class="btn" id="copy">주소 복사</button><span class="spacer"></span><span id="del"></span></div><div class="seg wrap" id="units"${UNITS.length < 2 ? ' hidden' : ''}></div><div class="tk-wrap" id="tab"></div><details class="why" id="names"><summary>미션 이름 보기</summary><div></div></details></section>`;
   delRoom(); table();
   offKids = api.watchStudents(code, l => { kids = l.filter(s => s.no >= 1 && s.no <= 99).map(s => ({ no: s.no, at: +s.at || 0, done: new Set(Array.isArray(s.done) ? s.done : []) })).sort((a, b) => a.no - b.no); table(); }, denied);
 }
@@ -47,6 +47,7 @@ function when(t) { if (!t) return ''; const d = new Date(t), n = new Date(), p =
 function table() {
   const el = $('tab'); if (!el) return; const A = ACTS.filter(a => a.unit === unit);
   $('units').innerHTML = UNITS.map(u => `<button data-u="${esc(u)}"${u === unit ? ' class="on"' : ''}>${esc(u)}</button>`).join('');
+  $('names').hidden = !kids.length; $('names').lastElementChild.innerHTML = A.map(a => `<p><b>${esc(a.name)}</b> ${a.mis.map((m, i) => `<span>${NUM[i]} ${esc(m[1])}</span>`).join(' ')}</p>`).join('');
   if (!kids.length) { el.innerHTML = '<p class="tk-none">아직 들어온 학생이 없어요. 학생이 코드와 번호를 넣으면 여기에 나타나요.</p>'; return; }
   const has = (s, a, m) => s.done.has(`${a.id}.${m[0]}`), full = (s, a) => a.mis.every(m => has(s, a, m));
   el.innerHTML = `<table class="tk"><thead><tr><th rowspan="2">번호</th>${A.map(a => `<th colspan="${a.mis.length}" class="a">${esc(a.name)}<small>완수 ${kids.filter(s => full(s, a)).length} / ${kids.length}명</small></th>`).join('')}<th rowspan="2">마지막 기록</th><th rowspan="2"></th></tr><tr>${A.map(a => a.mis.map((m, i) => `<th class="m${i ? '' : ' f'}" title="${esc(m[1])}">${NUM[i]}</th>`).join('')).join('')}</tr></thead><tbody>${kids.map(s => `<tr><th>${s.no}</th>${A.map(a => a.mis.map((m, i) => `<td class="${i ? '' : 'f'}${full(s, a) ? ' all' : ''}" title="${esc(m[1])}">${has(s, a, m) ? '<i class="y" aria-label="완수">✓</i>' : '<i aria-label="아직"></i>'}</td>`).join('')).join('')}<td class="t">${when(s.at)}</td><td class="x">${sure === s.no ? `<button class="btn sm bad" data-yes="${s.no}">지우기</button> <button class="btn sm" data-no>취소</button>` : `<button class="tk-x" data-del="${s.no}" aria-label="${s.no}번 기록 지우기" title="${s.no}번 기록 지우기">×</button>`}</td></tr>`).join('')}</tbody></table>`;
@@ -72,7 +73,7 @@ document.addEventListener('click', async e => {
   else if (b.id === 'add') { $('rooms').innerHTML = '<form class="row"><input name="n" maxlength="20" placeholder="반 이름 (예: 2학년 3반)" aria-label="반 이름"><button class="btn primary">만들기</button><button class="btn" type="button" id="addN">취소</button></form>'; $('rooms').querySelector('input').focus(); }
   else if (b.id === 'addN') { $('rooms').innerHTML = ''; rooms(); }
   else if (b.dataset.code) { pick(b.dataset.code); rooms(); }
-  else if (b.dataset.u) { unit = b.dataset.u; table(); }
+  else if (b.dataset.u) { unit = b.dataset.u; try { localStorage.setItem('tl-room-unit', unit); } catch (x) { /* 계속 */ } table(); }
   else if (b.id === 'big') big();
   else if (b.id === 'copy') { try { await navigator.clipboard.writeText(link(cur)); b.textContent = '복사했어요'; } catch (x) { b.textContent = '복사하지 못했어요'; } setTimeout(() => { b.textContent = '주소 복사'; }, 1600); }
   else if (b.id === 'delA') delRoom(true); else if (b.id === 'delN') delRoom();

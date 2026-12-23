@@ -6,6 +6,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { Line2 } from 'three/addons/lines/Line2.js';
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
+import * as track from './track/track.js';
 
 const D2R = Math.PI / 180;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -70,7 +71,8 @@ const MAXP = MISSIONS.map(M => {
 });
 const st = { m: 0, wind: 3, len: 30, pitch: 20, h: 80, disc: false };
 const recs = MISSIONS.map(() => []);
-const solved = {};
+const KEYS = ['wind', 'len', 'pitch', 'h'], solved = {}; // KEYS: 선생님께 기록하는 미션 이름(track/acts.js와 같게)
+if (track.joined()) { const s = track.solvedOf('wind'); KEYS.forEach((k, i) => { if (s[k]) solved[i] = true; }); }
 
 /* ---------- 3D 장면 (1 = 10 m, 바람은 +x 쪽으로) ---------- */
 const el = $('v3d');
@@ -464,7 +466,7 @@ function renderAns() {
   }
 }
 function solve() {
-  solved[st.m] = true;
+  solved[st.m] = true; track.done('wind', KEYS[st.m]);
   syncControls(); renderAns();
   say(MISSIONS[st.m].ok, 'ok');
 }

@@ -118,7 +118,11 @@
   /* ---------- 상태 ---------- */
   var grid = MAP.map(function (row) { return row.split('').map(function () { return null; }); });
   var stage = 0, freeDay = 'sun', tool = 'solar';
-  var cleared = {};
+  var cleared = {}, track = null, KEYS = ['s1', 's2', 's3']; // KEYS: 선생님께 기록하는 단계 이름(track/acts.js와 같게)
+  import('./track/track.js').then(function (m) {
+    track = m; if (!m.joined()) return;
+    var s = m.solvedOf('town'); KEYS.forEach(function (k, i) { if (s[k]) cleared[i] = true; }); showStageMarks();
+  }).catch(function () {});
   var res = null, running = false, step = 0, timer = null;
 
   function days() { return stage === 'free' ? [freeDay] : STAGES[stage].days; }
@@ -505,7 +509,7 @@
     var shorts = res.hours.filter(function (o) { return o.short > 0; });
     if (!shorts.length) {
       if (stage === 'free') { say('전기가 한 번도 끊기지 않았어요. 🎉', 'ok'); return; }
-      cleared[stage] = true; showStageMarks();
+      cleared[stage] = true; showStageMarks(); if (track) track.done('town', KEYS[stage]);
       say('성공! 전기가 한 번도 끊기지 않았어요. 🎉<br><span style="font-weight:600">' + STAGES[stage].done + '</span>', 'ok');
       document.getElementById('next').hidden = stage >= STAGES.length - 1;
       return;
