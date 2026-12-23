@@ -52,7 +52,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 function chip() {
   if (!btn || btn.dataset.flash) return;
   btn.className = 'tk-chip' + (me ? ' in ' + state : '');
-  btn.textContent = !me ? '수업 코드 넣기' : `${me.name} ${me.no}번` + (state === 'net' ? ' · 아직 못 보냄' : state === 'no' ? ' · 기록 안 됨' : '');
+  btn.innerHTML = !me ? '학생 로그인' : `<span>${esc(me.name)}</span> <b>${me.no}번${state === 'net' ? ' · 아직 못 보냄' : state === 'no' ? ' · 기록 안 됨' : ''}</b>`; // 자리가 좁으면 반 이름만 줄인다
 }
 function flash(t) { if (!btn) return; clearTimeout(ft); btn.dataset.flash = '1'; btn.className = 'tk-chip in ok hit'; btn.textContent = t; ft = setTimeout(() => { delete btn.dataset.flash; chip(); }, 2600); }
 function enter(who2) { // 앞 사람이 이 탭에 남긴 풀이를 비우고 새로 시작한다
@@ -67,7 +67,7 @@ function open(code = '') {
     dlg.innerHTML = `<h2>${esc(me.name)} ${me.no}번</h2><p>완수한 미션 ${n}개 (모두 ${all}개)</p>${state === 'no' ? '<p class="bad">선생님이 이 반을 닫았어요. 수업 코드를 다시 확인하세요.</p>' : state === 'net' ? '<p class="bad">인터넷이 끊겼어요. 이어지면 저절로 보내요.</p>' : ''}<div class="row"><button class="btn" data-out>나가기</button><span class="spacer"></span><button class="btn primary" data-x>계속하기</button></div>`;
     dlg.querySelector('[data-out]').onclick = () => enter(null);
   } else {
-    dlg.innerHTML = `<form><h2>수업 코드 넣기${practice ? ' (연습용)' : ''}</h2><label>수업 코드<input name="code" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="숫자 6자리" value="${esc(code)}"></label><label>내 번호<input name="no" inputmode="numeric" autocomplete="off" maxlength="2" placeholder="예: 7"></label><p class="bad" role="alert"></p><p class="note">번호와 완수한 미션만 선생님께 보여요. 지금은 ${UNITS.join(', ')} 단원이 기록돼요.</p><div class="row"><button class="btn" type="button" data-x>닫기</button><span class="spacer"></span><button class="btn primary">들어가기</button></div></form>`;
+    dlg.innerHTML = `<form><h2>학생 로그인${practice ? ' (연습용)' : ''}</h2><label>수업 코드<input name="code" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="숫자 6자리" value="${esc(code)}"></label><label>내 번호<input name="no" inputmode="numeric" autocomplete="off" maxlength="2" placeholder="예: 7"></label><p class="bad" role="alert"></p><p class="note">번호와 완수한 미션만 선생님께 보여요. 지금은 ${UNITS.join(', ')} 단원이 기록돼요.</p><div class="row"><button class="btn" type="button" data-x>닫기</button><span class="spacer"></span><button class="btn primary">들어가기</button></div></form>`;
     const f = dlg.querySelector('form'), bad = f.querySelector('.bad'), go = f.querySelector('.primary');
     f.addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, ''); bad.textContent = ''; });
     f.onsubmit = async e => {
@@ -87,8 +87,6 @@ function open(code = '') {
 }
 
 if (on) {
-  const side = document.getElementById('side');
-  if (side) { const a = document.createElement('a'); a.className = 'tk-teach' + (at('teacher.html') === here ? ' on' : ''); a.href = new URL('teacher.html', root).href; a.textContent = '선생님 화면'; side.append(a); }
   const bar = document.querySelector('.topline');
   if (show && bar) {
     btn = document.createElement('button'); btn.type = 'button'; btn.addEventListener('click', () => open()); bar.append(btn); chip();
@@ -96,5 +94,6 @@ if (on) {
     const q = new URLSearchParams(location.search), c = (q.get('c') || '').replace(/\D/g, '').slice(0, 6);
     if (q.has('c')) { q.delete('c'); history.replaceState(null, '', location.pathname + (q.size ? '?' + q : '') + location.hash); if (c) open(c); }
   }
+  if (bar && at('teacher.html') !== here) { const a = document.createElement('a'); a.className = 'tk-chip teach'; a.href = new URL('teacher.html', root).href; a.textContent = '선생님 로그인'; bar.append(a); }
   flush();
 }
