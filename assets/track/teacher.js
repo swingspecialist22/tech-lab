@@ -12,12 +12,12 @@ try { cur = localStorage.getItem('tl-room') || null; } catch (e) { /* 계속 */ 
 if (!on) body.innerHTML = '<section class="panel tk-empty"><p>아직 기록을 저장할 곳이 연결되지 않았어요.</p></section>';
 else import(practice ? './practice.js' : './fire.js').then(m => { api = m; api.onUser(u => { user = u; start(); }); }, () => { body.innerHTML = '<section class="panel tk-empty"><p>연결하지 못했어요. 인터넷을 확인하고 새로 고침해 보세요.</p></section>'; });
 
-const denied = e => { const no = e && e.code === 'permission-denied'; body.innerHTML = `<section class="panel tk-empty"><p>${no ? '이 계정은 선생님으로 등록되지 않았어요. 다른 구글 계정으로 로그인해 보세요.' : '기록을 불러오지 못했어요. 새로 고침해 보세요.'}</p></section>`; };
+const denied = () => { body.innerHTML = '<section class="panel tk-empty"><p>기록을 불러오지 못했어요. 새로 고침해 보세요.</p></section>'; };
 function start() {
   if (offList) offList(); if (offKids) offKids(); offList = offKids = null; list = []; kids = [];
   $('user').innerHTML = user ? `<span class="tk-me">${esc(user.name)}</span><button class="btn sm" id="out">로그아웃</button>` : '';
   if (!user) {
-    body.innerHTML = `<section class="panel tk-empty"><p>${practice ? '연습용 화면이에요. 이 브라우저에만 저장돼요.' : '선생님만 로그인해요. 학생은 수업 코드로 들어와요.'}</p><button class="btn primary" id="in">${practice ? '연습 시작하기' : '구글로 로그인'}</button><p class="bad" id="inBad" role="alert"></p></section>`;
+    body.innerHTML = `<section class="panel tk-empty"><p>${practice ? '연습용 화면이에요. 이 브라우저에만 저장돼요.' : '구글로 로그인하면 반을 만들 수 있어요. 학생은 수업 코드로 들어와요.'}</p><button class="btn primary" id="in">${practice ? '연습 시작하기' : '구글로 로그인'}</button><p class="bad" id="inBad" role="alert"></p></section>`;
     return;
   }
   body.innerHTML = `${practice ? '<p class="tk-prac">연습용이에요. 이 브라우저에만 저장되고 다른 기기와 이어지지 않아요.</p>' : ''}<div class="tk-rooms" id="rooms"></div><div id="room"></div>`;
@@ -35,7 +35,7 @@ function pick(code) {
   if (shown === code && offKids) return; shown = code; if (offKids) offKids(); offKids = null; kids = []; sure = null;
   const c = list.find(x => x.code === code), r = $('room');
   if (!c) { r.innerHTML = '<section class="panel tk-empty"><p>반을 만들면 학생에게 알려 줄 수업 코드가 나와요.</p></section>'; return; }
-  r.innerHTML = `<section class="panel"><div class="tk-top"><div><small>수업 코드</small><b class="tk-code">${code.slice(0, 3)} ${code.slice(3)}</b></div><button class="btn" id="big">크게 보여 주기</button><button class="btn" id="copy">주소 복사</button><span class="spacer"></span><span id="del"></span></div><div class="seg wrap" id="units"${UNITS.length < 2 ? ' hidden' : ''}></div><div class="tk-wrap" id="tab"></div></section>`;
+  r.innerHTML = `<section class="panel"><div class="tk-top"><div><small>수업 코드</small><b class="tk-code">${code.slice(0, 3)} ${code.slice(3)}</b></div><button class="btn primary" id="big">QR 띄우기</button><button class="btn" id="copy">주소 복사</button><span class="spacer"></span><span id="del"></span></div><div class="seg wrap" id="units"${UNITS.length < 2 ? ' hidden' : ''}></div><div class="tk-wrap" id="tab"></div></section>`;
   delRoom(); table();
   offKids = api.watchStudents(code, l => { kids = l.filter(s => s.no >= 1 && s.no <= 99).map(s => ({ no: s.no, at: +s.at || 0, done: new Set(Array.isArray(s.done) ? s.done : []) })).sort((a, b) => a.no - b.no); table(); }, denied);
 }
@@ -52,15 +52,16 @@ function table() {
   el.innerHTML = `<table class="tk"><thead><tr><th rowspan="2">번호</th>${A.map(a => `<th colspan="${a.mis.length}" class="a">${esc(a.name)}<small>완수 ${kids.filter(s => full(s, a)).length} / ${kids.length}명</small></th>`).join('')}<th rowspan="2">마지막 기록</th><th rowspan="2"></th></tr><tr>${A.map(a => a.mis.map((m, i) => `<th class="m${i ? '' : ' f'}" title="${esc(m[1])}">${NUM[i]}</th>`).join('')).join('')}</tr></thead><tbody>${kids.map(s => `<tr><th>${s.no}</th>${A.map(a => a.mis.map((m, i) => `<td class="${i ? '' : 'f'}${full(s, a) ? ' all' : ''}" title="${esc(m[1])}">${has(s, a, m) ? '<i class="y" aria-label="완수">✓</i>' : '<i aria-label="아직"></i>'}</td>`).join('')).join('')}<td class="t">${when(s.at)}</td><td class="x">${sure === s.no ? `<button class="btn sm bad" data-yes="${s.no}">지우기</button> <button class="btn sm" data-no>취소</button>` : `<button class="tk-x" data-del="${s.no}" aria-label="${s.no}번 기록 지우기" title="${s.no}번 기록 지우기">×</button>`}</td></tr>`).join('')}</tbody></table>`;
 }
 
-/* ---------- 크게 보여 주기 (교실 화면용) ---------- */
+/* ---------- QR 띄우기 (교실 화면용) ---------- */
 let qrLib = null;
 const loadQr = () => qrLib || (qrLib = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js'; s.onload = ok; s.onerror = () => { qrLib = null; no(); }; document.head.append(s); }));
 function qrSvg(text) { const q = window.qrcode(0, 'M'); q.addData(text); q.make(); const n = q.getModuleCount(); let d = ''; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x + 4} ${y + 4}h1v1h-1z`; return `<svg viewBox="0 0 ${n + 8} ${n + 8}" role="img" aria-label="들어가는 QR 코드" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#1d2433"/></svg>`; }
 function big() {
   const c = list.find(x => x.code === cur); if (!c) return; const d = document.createElement('dialog'); d.className = 'tk-big';
-  d.innerHTML = `<div class="q"></div><div><h2>${esc(c.name)}</h2><small>수업 코드</small><b>${cur.slice(0, 3)} ${cur.slice(3)}</b><p>${esc(link(cur).replace(/^https?:\/\//, '').replace(/\?c=.*/, ''))}</p><button class="btn">닫기</button></div>`;
+  d.innerHTML = `<div class="q"><p>QR을 만드는 중…</p></div><div><h2>${esc(c.name)}</h2><small>수업 코드</small><b>${cur.slice(0, 3)} ${cur.slice(3)}</b><p>${esc(link(cur).replace(/^https?:\/\//, '').replace(/\?c=.*/, ''))}</p><button class="btn">닫기</button></div>`;
   document.body.append(d); d.addEventListener('close', () => d.remove()); d.addEventListener('click', e => { if (e.target === d || e.target.closest('.btn')) d.close(); }); d.showModal();
-  loadQr().then(() => { d.querySelector('.q').innerHTML = qrSvg(link(cur)); }, () => {});
+  const q = d.querySelector('.q'), url = link(cur);
+  loadQr().then(() => { q.innerHTML = `${qrSvg(url)}<p>카메라로 찍고 번호만 넣으면 돼요</p>`; }, () => { q.innerHTML = '<p>QR을 만들지 못했어요.<br>학생 로그인에서 코드를 넣어도 돼요.</p>'; });
 }
 
 /* ---------- 누르기 ---------- */
