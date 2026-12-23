@@ -1,5 +1,5 @@
 /* 기술 실습실 · 왼쪽 목록
-   단원은 접혀 있고, 지금 보는 단원만 펼쳐집니다(한 번에 하나).
+   단원은 모두 접혀 있고, 실습 화면에서는 그 실습이 든 단원만 펼쳐집니다(한 번에 하나).
    새 활동은 해당 단원의 groups 안에 한 줄, 새 단원은 UNITS에 한 덩어리를 추가하면 됩니다. */
 (function () {
   var HOME = { href: 'index.html', label: '처음 화면', icon: '🏠' };
@@ -72,8 +72,6 @@
       '<span>' + m.label + '</span></a>' };
   }
 
-  var saved = '';
-  try { saved = localStorage.getItem('tl-unit') || ''; } catch (e) {}
   var curSec = '';
   var home = link(HOME, '<span class="ico">' + HOME.icon + '</span>');
   var units = UNITS.map(function (u) {
@@ -89,13 +87,10 @@
     if (has) curSec = u.icon + ' ' + u.name;
     return { u: u, body: body, has: has, count: count };
   });
-  // 펼칠 단원: 지금 보는 단원 → 마지막으로 연 단원 → 첫 단원
-  var openName = (units.filter(function (x) { return x.has; })[0] || {}).u;
-  openName = openName ? openName.name : (UNITS.some(function (u) { return u.name === saved; }) ? saved : UNITS[0].name);
 
   var html = '<a class="brand" href="' + new URL('index.html', root).href + '">' + LOGO + '<span>기술 실습실</span></a><nav class="nav">' + home.html;
   units.forEach(function (x) {
-    html += '<details class="nu' + (x.has ? ' has-on' : '') + '" data-unit="' + x.u.name + '"' + (x.u.name === openName ? ' open' : '') + '>' +
+    html += '<details class="nu' + (x.has ? ' has-on' : '') + '" data-unit="' + x.u.name + '"' + (x.has ? ' open' : '') + '>' +
       '<summary><span class="ico">' + x.u.icon + '</span><span class="nu-name">' + x.u.name + '</span>' +
       '<span class="cnt">' + x.count + '</span><span class="chev" aria-hidden="true"></span></summary>' +
       '<div class="nu-body">' + x.body + '</div></details>';
@@ -109,7 +104,6 @@
     d.addEventListener('toggle', function () {
       if (!d.open) return;
       Array.prototype.forEach.call(all, function (o) { if (o !== d) o.open = false; });
-      try { localStorage.setItem('tl-unit', d.getAttribute('data-unit')); } catch (e) {}
     });
   });
 
