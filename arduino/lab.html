@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>아두이노 실습 · 아두이노 · 기술 실습실</title>
+<meta name="description" content="브레드보드에 LED, 버튼, 가변저항, 조도 센서, 부저, 서보 모터를 연결하고 아두이노 코드를 직접 짜서 실행해 보는 가상 실습입니다.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔌</text></svg>">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <div class="scrim"></div>
+  <main class="main">
+    <div class="lab-head">
+      <div class="page-h">
+        <h1>아두이노 실습</h1>
+        <p>브레드보드에 부품을 꽂고 전선을 이은 뒤, 코드를 짜서 실행해 보세요.</p>
+      </div>
+      <div class="seg wrap" id="mis"></div>
+    </div>
+    <div class="work ardu">
+      <section class="panel ckt-l">
+        <div class="pal-a" id="pal"></div>
+        <div class="ckt-box">
+          <div class="ckt-wrap" id="ckt"></div>
+          <div class="zoom">
+            <button class="btn sm" id="zin" aria-label="크게 보기">＋</button>
+            <button class="btn sm" id="zout" aria-label="작게 보기">－</button>
+          </div>
+          <div class="warn-msg off" id="warn" role="alert" title="눌러서 닫기"></div>
+          <div class="goal-msg narrow off" id="goal" role="status" title="눌러서 닫기"></div>
+        </div>
+        <div class="selbar" id="selbar" hidden></div>
+        <p class="ckt-msg" id="cmsg"></p>
+        <div class="row" style="margin-top:8px">
+          <span class="spacer"></span>
+          <button class="btn sm" id="clearCkt">회로 모두 지우기</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <p class="mission" id="mission"></p>
+        <p class="wiring" id="wiring"></p>
+        <div class="row">
+          <button class="btn primary" id="run">▶ 실행</button>
+          <button class="btn" id="stop" disabled>■ 멈춤</button>
+          <span class="spacer"></span>
+          <label class="toggle"><input type="checkbox" id="sound" checked>소리</label>
+          <button class="btn sm" id="resetCode">처음 코드로</button>
+        </div>
+        <div class="inputs" id="inputs"></div>
+        <div class="editor">
+          <pre class="gutter" id="gutter" aria-hidden="true"></pre>
+          <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="아두이노 코드"></textarea>
+        </div>
+        <p class="err" id="err" hidden></p>
+        <div class="serial-h"><b>시리얼 모니터</b><button class="btn sm" id="clearSerial">지우기</button></div>
+        <pre class="serial" id="serial"></pre>
+        <div class="msg" id="msg"></div>
+      </section>
+    </div>
+  </main>
+</div>
+<script src="../assets/nav.js"></script>
+<script type="module" src="../assets/ardu/main.js"></script>
+</body>
+</html>

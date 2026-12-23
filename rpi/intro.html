@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>라즈베리파이 살펴보기 · 라즈베리파이 · 기술 실습실</title>
+<meta name="description" content="라즈베리파이 보드의 CPU, 메모리, GPIO 핀, USB, HDMI, 카메라 단자를 눌러 알아보고, 아두이노와 무엇이 다른지 비교해 보는 활동입니다.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍓</text></svg>">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <div class="scrim"></div>
+  <main class="main">
+    <div class="page-h">
+      <h1>라즈베리파이 살펴보기</h1>
+      <p>손바닥만 한 컴퓨터, 라즈베리파이의 부품을 눌러 알아보세요.</p>
+    </div>
+    <div class="row" style="margin-bottom:14px">
+      <div class="seg" id="tabs">
+        <button data-t="look">부품 알아보기</button>
+        <button data-t="find">부품 찾기</button>
+        <button data-t="sort">누가 할 일?</button>
+      </div>
+    </div>
+    <div class="work pi-intro">
+      <section class="panel" id="boardPanel">
+        <div class="panel-h">
+          <b>라즈베리파이 4<small>실제 크기 85 × 56mm</small></b>
+          <label class="toggle"><input type="checkbox" id="names" checked>이름 보기</label>
+        </div>
+        <svg class="pi-board" id="board" viewBox="-24 -8 912 592" role="img" aria-label="라즈베리파이 보드"></svg>
+      </section>
+
+      <section class="panel" id="lookSide">
+        <div class="pinfo" id="info"><p class="dim">보드에서 궁금한 부품을 눌러 보세요.</p></div>
+        <p class="seen" id="seen"></p>
+        <details class="why">
+          <summary>아두이노와 무엇이 다를까?</summary>
+          <table class="cmp">
+            <tr><th></th><th>🔌 아두이노 우노</th><th>🖥️ 라즈베리파이 4</th></tr>
+            <tr><td>정체</td><td>마이크로컨트롤러</td><td>작은 컴퓨터</td></tr>
+            <tr><td>운영체제</td><td>없음</td><td>있음 (리눅스)</td></tr>
+            <tr><td>코드</td><td>C, C++</td><td>파이썬 등</td></tr>
+            <tr><td>핀 전압</td><td>5V</td><td>3.3V</td></tr>
+            <tr><td>아날로그 입력</td><td>있음 (A0~A5)</td><td>없음</td></tr>
+            <tr><td>켜지는 시간</td><td>바로</td><td>30초쯤</td></tr>
+            <tr><td>화면·카메라</td><td>어려움</td><td>바로 이음</td></tr>
+          </table>
+        </details>
+      </section>
+
+      <section class="panel" id="findSide" hidden>
+        <p class="qnum" id="qnum"></p>
+        <p class="qtext" id="qtext"></p>
+        <div class="msg" id="qmsg"></div>
+        <button class="btn" id="qagain" hidden>다시 하기</button>
+      </section>
+    </div>
+
+    <section class="sort" id="sort" hidden>
+      <div class="panel">
+        <div class="panel-h"><b>이 일은 누가 더 잘할까요?</b><span class="score" id="sscore"></span></div>
+        <div id="pool"></div>
+      </div>
+      <div class="bins">
+        <div class="panel bin"><b>🔌 아두이노</b><small>한 가지 일을 정확하게, 전기는 조금</small><div id="bin-ardu"></div></div>
+        <div class="panel bin"><b>🖥️ 라즈베리파이</b><small>운영체제가 있는 작은 컴퓨터</small><div id="bin-pi"></div></div>
+      </div>
+    </section>
+  </main>
+</div>
+<script src="../assets/nav.js"></script>
+<script type="module" src="../assets/rpi/intro.js"></script>
+</body>
+</html>

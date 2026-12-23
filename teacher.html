@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>선생님 화면 · 기술 실습실</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📋</text></svg>">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <div class="scrim"></div>
+  <main class="main">
+    <div class="lab-head">
+      <div class="page-h">
+        <h1>우리 반 완수 현황</h1>
+        <p>학생이 미션을 완수하면 바로 표시돼요.</p>
+      </div>
+      <div class="row" id="user"></div>
+    </div>
+    <div id="body"></div>
+  </main>
+</div>
+<script src="assets/nav.js"></script>
+<script type="module" src="assets/track/teacher.js"></script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>유리 상자 펼치기 · 정투상도 · 기술 실습실</title>
+<meta name="description" content="입체를 유리 상자에 넣고 각 면에 비친 모습을 그린 뒤 펼치면 제3각법 정투상도가 되는 과정을 3D로 봅니다.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📐</text></svg>">
+<link rel="stylesheet" href="../assets/site.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <div class="scrim"></div>
+  <main class="main">
+    <div class="page-h">
+      <h1>유리 상자 펼치기</h1>
+      <p>각 면에 비친 모습을 그리고 상자를 펼치면 정투상도가 돼요.</p>
+    </div>
+    <div class="shapes" id="shapes"></div>
+    <section class="panel">
+      <div class="viewer tall" id="v3d">
+        <div class="vbar">
+          <button class="chip on" data-v="iso">입체</button>
+          <button class="chip c-front" data-v="front">정면</button>
+          <button class="chip c-top" data-v="top">평면</button>
+          <button class="chip c-right" data-v="right">우측면</button>
+        </div>
+        <div class="hint">드래그해서 돌려 보세요</div>
+      </div>
+      <div class="unfold">
+        <button class="btn" id="fold">접기</button>
+        <input type="range" id="alpha" min="0" max="100" value="0" aria-label="펼친 정도">
+        <button class="btn primary" id="unfold">펼치기</button>
+      </div>
+      <div class="caption" id="caption"></div>
+    </section>
+  </main>
+</div>
+<script src="../assets/nav.js"></script>
+<script type="module">
+import { Shape, PRESETS, Viewer3D, addGlassBox, fontsReady } from '../assets/ortho.js';
+await fontsReady;
+
+const $ = id => document.getElementById(id);
+const shapes = PRESETS.map(p => ({ name: p.name, s: Shape.fromLayers(p.layers) }));
+const viewer = new Viewer3D($('v3d'), { arrows: false, ground: false });const vbtns = [...document.querySelectorAll('#v3d [data-v]')];
+let box, alpha = 0, anim = 0;
+
+function mark(v) { vbtns.forEach(b => b.classList.toggle('on', b.dataset.v === v)); }
+function caption(a) {
+  $('caption').innerHTML = a < 0.02 ? '눈 → <b>유리</b> → 물체 순서로 보고, 유리에 비친 모습을 그려요.'
+    : a > 0.98 ? '<b>평면도는 정면도 위</b>, <b>우측면도는 정면도 오른쪽</b>에 놓여요. (제3각법)'
+    : '유리 상자를 펼치는 중…';
+}
+function setAlpha(a) { alpha = a; box.set(a); $('alpha').value = Math.round(a * 100); caption(a); }
+function animateTo(a1, view) {
+  cancelAnimationFrame(anim);
+  const a0 = alpha, t0 = performance.now(), ms = 1300;
+  if (view) { viewer.setView(view, ms); mark(view); }
+  const step = now => {
+    let k = Math.min(1, (now - t0) / ms);
+    k = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    setAlpha(a0 + (a1 - a0) * k);
+    if (k < 1) anim = requestAnimationFrame(step);
+  };
+  anim = requestAnimationFrame(step);
+}
+function pick(i) {
+  [...$('shapes').children].forEach((b, j) => b.classList.toggle('on', j === i));
+  cancelAnimationFrame(anim);
+  viewer.setShape(shapes[i].s);
+  box = addGlassBox(viewer);
+  alpha = 0;
+  viewer.setTarget(0, 0, 0);
+  setAlpha(0);
+  viewer.setView('iso', 0);
+  mark('iso');
+}
+
+shapes.forEach((x, i) => {
+  const b = document.createElement('button');
+  b.className = 'chip'; b.textContent = x.name; b.onclick = () => pick(i);
+  $('shapes').appendChild(b);
+});
+vbtns.forEach(b => b.onclick = () => { viewer.setView(b.dataset.v, 600); mark(b.dataset.v); });
+viewer.controls.addEventListener('start', () => mark(null));
+$('unfold').onclick = () => animateTo(1, 'front');
+$('fold').onclick = () => animateTo(0, 'iso');
+$('alpha').oninput = () => { cancelAnimationFrame(anim); setAlpha($('alpha').value / 100); };
+pick(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>라인 트레이서 로봇 · 아두이노 · 기술 실습실</title>
+<meta name="description" content="바닥 센서를 달고 아두이노와 모터 드라이버에 전선을 이어 라인 트레이서 로봇을 만든 뒤, 검은 선을 따라 달리는 아두이노 코드를 짜 보는 실습입니다.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <div class="scrim"></div>
+  <main class="main">
+    <div class="page-h">
+      <h1>라인 트레이서 로봇</h1>
+      <p>로봇을 만들고, 검은 선을 따라 달리는 코드를 짜 보세요.</p>
+    </div>
+    <div class="row" style="margin-bottom:10px">
+      <div class="seg" id="tabs">
+        <button data-t="build">로봇 만들기</button>
+        <button data-t="code">코드로 달리기</button>
+      </div>
+    </div>
+    <div class="row" style="margin-bottom:14px">
+      <div class="seg wrap" id="bsteps">
+        <button data-s="0">① 센서 달기</button>
+        <button data-s="1">② 전선 잇기</button>
+        <button data-s="2">③ 시험 주행</button>
+      </div>
+      <div class="seg wrap" id="mis"></div>
+    </div>
+    <div class="work ardu">
+      <section class="panel">
+        <div class="pal-a" id="maps" hidden></div>
+        <div class="ckt-box">
+          <canvas class="trk" id="trk" aria-label="라인 트레이서 길판"></canvas>
+          <canvas class="trk sense" id="senseCv" aria-label="센서 다는 자리" hidden></canvas>
+          <svg class="wireb" id="wireSvg" viewBox="-6 -4 492 400" aria-label="배선판" hidden></svg>
+          <div class="warn-msg off" id="warn" role="alert" title="눌러서 닫기"></div>
+          <div class="goal-msg off" id="goal" role="status" title="눌러서 닫기"></div>
+        </div>
+        <div class="row trk-bar" id="trkBar">
+          <button class="btn sm" id="home">처음 자리로</button>
+          <button class="btn sm" id="rotL" aria-label="왼쪽으로 돌리기">↺</button>
+          <button class="btn sm" id="rotR" aria-label="오른쪽으로 돌리기">↻</button>
+          <span class="hint" id="drag">멈춘 동안 로봇을 끌어 옮길 수 있어요.</span>
+          <span class="spacer"></span>
+          <b class="clock" id="clock">⏱ 0.0초</b>
+          <span class="best" id="best"></span>
+        </div>
+        <div class="rdash" id="rdash">
+          <div class="rd"><span>왼쪽 센서 <small id="pL">2번</small></span><i class="sdot" id="dL"></i><b id="vL">0 흰색</b><small class="an" id="aL"></small></div>
+          <div class="rd"><span>오른쪽 센서 <small id="pR">3번</small></span><i class="sdot" id="dR"></i><b id="vR">0 흰색</b><small class="an" id="aR"></small></div>
+          <div class="rd"><span>왼쪽 바퀴 <small id="pmL">5·4번</small></span><div class="bim"><i id="mL"></i></div><b id="wL">멈춤</b></div>
+          <div class="rd"><span>오른쪽 바퀴 <small id="pmR">6·7번</small></span><div class="bim"><i id="mR"></i></div><b id="wR">멈춤</b></div>
+        </div>
+      </section>
+
+      <section class="panel" id="bSense" hidden>
+        <p class="mission">바닥 센서 두 개를 어디에 달까요?</p>
+        <p class="wiring">센서는 빛을 쏘고 되돌아오는 빛을 읽어요. 흰 바닥은 빛을 많이 돌려보내고, 검은 선은 빛을 삼켜요. 그림의 센서를 끌어 옮겨도 돼요.</p>
+        <div class="rules">
+          <div class="rule">
+            <div class="rt">↔ 센서 간격 <b class="val" id="tGap"></b></div>
+            <input type="range" id="vGap" min="10" max="100" step="2" aria-label="센서 간격">
+            <div class="rs" id="hGap"></div>
+          </div>
+          <div class="rule">
+            <div class="rt">→ 바퀴에서 센서까지 <b class="val" id="tFwd"></b></div>
+            <input type="range" id="vFwd" min="10" max="80" step="2" aria-label="바퀴에서 센서까지 거리">
+            <div class="rs" id="hFwd"></div>
+          </div>
+        </div>
+        <div class="row">
+          <button class="btn primary" id="toWire">다음: 전선 잇기 →</button>
+          <span class="spacer"></span>
+          <button class="btn sm" id="resetSense">처음 자리로</button>
+        </div>
+      </section>
+
+      <section class="panel" id="bWire" hidden>
+        <p class="mission">단자 두 개를 차례로 눌러 전선을 이어요.</p>
+        <p class="wiring">이은 전선을 누르면 빠져요. 센서 전원(5V·GND)은 미리 이어 두었어요.</p>
+        <div class="wmsg" id="wmsg" role="status"></div>
+        <div class="clist" id="clist"></div>
+        <table class="ptab">
+          <thead><tr><th></th><th>코드가 쓰는 핀</th><th>내 배선</th><th></th></tr></thead>
+          <tbody id="ptab"></tbody>
+        </table>
+        <div class="row">
+          <button class="btn primary" id="toTest">다음: 시험 주행 →</button>
+          <span class="spacer"></span>
+          <button class="btn sm" id="clearWires">모두 빼기</button>
+          <button class="btn sm" id="autoWires">정답 배선</button>
+        </div>
+        <details class="why">
+          <summary>왜 모터 드라이버를 거칠까요?</summary>
+          <p>아두이노 핀은 아주 약한 전기만 내보내서 모터를 직접 돌리지 못해요. 모터 드라이버가 아두이노의 신호(속도·방향)를 받아, 배터리의 센 전기로 모터를 돌려 줘요.</p>
+        </details>
+      </section>
+
+      <section class="panel" id="bTest" hidden>
+        <p class="mission">시험 주행 코드로 한 바퀴 달려 봐요.</p>
+        <p class="wiring" id="testInfo"></p>
+        <div class="row">
+          <button class="btn primary" id="trun">▶ 시험 주행</button>
+          <button class="btn" id="tstop" disabled>■ 멈춤</button>
+        </div>
+        <div class="trials" id="trials"></div>
+        <div class="msg" id="bmsg"></div>
+        <details class="why">
+          <summary>시험 주행 코드 보기</summary>
+          <pre class="serial" id="testCode"></pre>
+        </details>
+      </section>
+
+      <section class="panel" id="codeSide">
+        <p class="mission" id="mission"></p>
+        <p class="wiring" id="wiringTxt"></p>
+        <div class="row">
+          <button class="btn primary" id="run">▶ 실행</button>
+          <button class="btn" id="stop" disabled>■ 멈춤</button>
+          <span class="spacer"></span>
+          <button class="btn sm" id="resetCode">처음 코드로</button>
+        </div>
+        <div class="editor">
+          <pre class="gutter" id="gutter" aria-hidden="true"></pre>
+          <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="아두이노 코드"></textarea>
+        </div>
+        <p class="err" id="err" hidden></p>
+        <div class="serial-h"><b>시리얼 모니터</b><button class="btn sm" id="clearSerial">지우기</button></div>
+        <pre class="serial" id="serial"></pre>
+        <div class="msg" id="msg"></div>
+      </section>
+    </div>
+  </main>
+</div>
+<script src="../assets/nav.js"></script>
+<script type="module" src="../assets/ardu/robot.js"></script>
+</body>
+</html>

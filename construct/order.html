@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>건물 짓는 순서 · 건설 · 기술 실습실</title>
+<meta name="description" content="착공부터 준공까지 공사 순서를 직접 맞추고, 콘크리트가 굳는 시간을 실험하고, 공정표를 옮겨 공사 기간을 줄여 보는 실습입니다.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏗️</text></svg>">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <div class="scrim"></div>
+  <main class="main">
+    <div class="lab-head">
+      <div class="page-h">
+        <h1>건물 짓는 순서</h1>
+        <p>착공부터 준공까지, 차례를 정해 집을 지어 보세요.</p>
+      </div>
+      <div class="seg wrap" id="mis"></div>
+    </div>
+    <div class="work quake order" id="work">
+      <section class="panel">
+        <div class="ckt-box">
+          <canvas class="trk" id="field" aria-label="집을 짓는 공사장"></canvas>
+          <div class="goal-msg off" id="goal" role="status" title="눌러서 닫기"></div>
+        </div>
+        <ol class="od-rail" id="rail" aria-label="지금까지 한 공사"></ol>
+        <div class="gantt" id="gantt" aria-label="공정표"></div>
+      </section>
+
+      <div class="qk-side">
+      <section class="panel">
+        <p class="mission" id="mission"></p>
+        <div id="ctl"></div>
+        <div class="row run-row">
+          <button class="btn primary" id="run">▶ 공사 시작</button>
+          <button class="btn" id="stop" disabled>■ 멈춤</button>
+          <span class="spacer"></span>
+          <button class="btn sm" id="reset">처음으로</button>
+        </div>
+        <div class="rec-wrap" id="recWrap"><table class="rec" id="rec"></table></div>
+        <div class="row ans" id="ans"></div>
+      </section>
+      <section class="panel qk-learn" id="learn" aria-live="polite"></section>
+      </div>
+    </div>
+    <section class="panel qk-why">
+      <details class="why">
+        <summary>착공, 가설, 골조가 무슨 뜻이에요?</summary>
+        <p><b>착공</b>은 공사를 시작하는 것, <b>준공</b>은 공사를 마치는 것이에요. 착공 전에는 기획과 설계를 하고 건축 허가를 받아요.</p>
+        <p><b>가설 공사</b>는 울타리, 현장 사무실, 발판처럼 공사하는 동안만 쓰는 시설을 세우는 일이에요. <b>골조 공사</b>는 기둥, 벽, 바닥, 지붕으로 건물의 뼈대를 만드는 일이에요.</p>
+      </details>
+      <details class="why">
+        <summary>실제 공사와 같은가요?</summary>
+        <p>2층짜리 콘크리트 집을 간단하게 줄인 것이에요. 실제로는 단계가 겹쳐요. 예를 들어 전선이 지나갈 관은 뼈대를 만들 때 함께 묻고, 가설 시설은 공사가 거의 끝날 때까지 써요. 공사 기간과 콘크리트가 굳는 날짜는 건물 크기와 날씨, 재료에 따라 달라요.</p>
+      </details>
+    </section>
+  </main>
+</div>
+<script src="../assets/nav.js"></script>
+<script type="module" src="../assets/order/order.js"></script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>산 넘어 도로 내기 · 건설 · 기술 실습실</title>
+<meta name="description" content="산과 골짜기에 도로를 그어 기울기를 맞추고, 깎은 흙으로 낮은 곳을 메우고, 터널과 다리를 골라 공사비를 줄여 보는 실습입니다.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏗️</text></svg>">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <div class="scrim"></div>
+  <main class="main">
+    <div class="lab-head">
+      <div class="page-h">
+        <h1>산 넘어 도로 내기</h1>
+        <p>깎고, 쌓고, 뚫고, 건너서 두 마을을 이어 보세요.</p>
+      </div>
+      <div class="seg wrap" id="mis"></div>
+    </div>
+    <div class="work quake road" id="work">
+      <section class="panel">
+        <div class="ckt-box">
+          <canvas class="trk" id="field" tabindex="0" aria-label="산과 골짜기를 옆에서 본 모습. 왼쪽 오른쪽 화살표로 점을 고르고 위아래 화살표로 높이를 바꾸세요."></canvas>
+          <div class="goal-msg off" id="goal" role="status" title="눌러서 닫기"></div>
+        </div>
+        <div class="rd-strip" id="strip" aria-label="100 m 구간마다 기울기와 공사"></div>
+      </section>
+
+      <div class="qk-side">
+      <section class="panel">
+        <p class="mission" id="mission"></p>
+        <div id="ctl"></div>
+        <div class="row run-row">
+          <button class="btn primary" id="run">▶ 공사하고 달리기</button>
+          <button class="btn" id="stop" disabled>■ 멈춤</button>
+          <span class="spacer"></span>
+          <button class="btn sm" id="reset">처음으로</button>
+        </div>
+        <div class="rec-wrap" id="recWrap"><table class="rec" id="rec"></table></div>
+        <div class="row ans" id="ans"></div>
+      </section>
+      <section class="panel qk-learn" id="learn" aria-live="polite"></section>
+      </div>
+    </div>
+    <section class="panel qk-why">
+      <details class="why">
+        <summary>공사비는 어떻게 계산해요?</summary>
+        <p>흙 1㎥를 깎는 데 1만 원, 옮겨 쌓는 데 5천 원으로 계산해요. 남은 흙을 버리거나 모자라는 흙을 사 오면 1㎥에 1만 원이 더 들어요.</p>
+        <p>터널은 100 m에 20억 원, 다리는 100 m에 12억 원이고 다리가 높을수록 더 들어요. 터널은 위에 흙이 10 m 넘게 남아 있어야 해요. 비교하기 쉽게 정한 값이라 실제 공사비와는 달라요.</p>
+      </details>
+      <details class="why">
+        <summary>실제 도로와 같은가요?</summary>
+        <p>산이 잘 보이도록 높이를 3배로 늘려 그렸어요. 실제로 허용하는 기울기는 도로의 종류와 달리는 속도에 따라 달라요. 흙은 파내면 부피가 늘고 다지면 줄어드는데, 여기서는 그대로라고 보았어요.</p>
+      </details>
+    </section>
+  </main>
+</div>
+<script src="../assets/nav.js"></script>
+<script type="module" src="../assets/road/road.js"></script>
+</body>
+</html>

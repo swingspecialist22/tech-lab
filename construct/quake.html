@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>지진에 견디는 건물 · 건설 · 기술 실습실</title>
+<meta name="description" content="건물을 직접 흔들어 보며 높이와 흔들림의 관계, 약한 층, 내진·제진·면진의 차이를 알아보고, 지진에 견디는 건물을 설계하는 실습입니다.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏗️</text></svg>">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <div class="scrim"></div>
+  <main class="main">
+    <div class="lab-head">
+      <div class="page-h">
+        <h1>지진에 견디는 건물</h1>
+        <p>건물을 흔들어 보고, 무너지지 않게 고쳐 보세요.</p>
+      </div>
+      <div class="seg wrap" id="mis"></div>
+    </div>
+    <div class="work quake" id="work">
+      <section class="panel">
+        <div class="ckt-box">
+          <canvas class="trk" id="field" aria-label="지진으로 흔들리는 건물"></canvas>
+          <div class="qk-top"><span class="chip" id="qName"></span><span class="qk-x" id="scaleTxt"></span></div>
+          <div class="goal-msg off" id="goal" role="status" title="눌러서 닫기"></div>
+        </div>
+        <canvas class="qk-trace" id="trace" aria-label="흔들림 그래프"></canvas>
+        <div class="rdash four" id="dash"></div>
+      </section>
+
+      <div class="qk-side">
+      <section class="panel">
+        <p class="mission" id="mission"></p>
+        <div id="ctl"></div>
+        <div class="row run-row">
+          <button class="btn primary" id="run">▶ 흔들기</button>
+          <button class="btn" id="stop" disabled>■ 멈춤</button>
+          <label class="toggle"><input type="checkbox" id="slow">천천히</label>
+          <span class="spacer"></span>
+          <button class="btn sm" id="reset">처음으로</button>
+        </div>
+        <div class="rec-wrap" id="recWrap"><table class="rec" id="rec"></table></div>
+        <div class="row ans" id="ans"></div>
+      </section>
+      <section class="panel qk-learn" id="learn" aria-live="polite"></section>
+      </div>
+    </div>
+    <section class="panel qk-why">
+      <details class="why">
+        <summary>내진, 제진, 면진이 뭐예요?</summary>
+        <p><b>내진</b>은 벽과 가새로 건물을 단단하게 해서 버티는 방법이에요. 건물은 안 무너져도 방 안은 많이 흔들려요.</p>
+        <p><b>제진</b>은 댐퍼 같은 장치가 흔들리는 힘을 대신 받아 줄이는 방법이에요. 자동차의 충격 흡수 장치와 비슷해요.</p>
+        <p><b>면진</b>은 땅과 건물 사이에 고무 받침을 넣어, 땅이 흔들려도 건물에 덜 전해지게 하는 방법이에요. 지진 뒤에도 바로 써야 하는 병원에 알맞아요.</p>
+      </details>
+      <details class="why">
+        <summary>실제 지진과 같은가요?</summary>
+        <p>층마다 무게와 버티는 힘을 넣어 계산한 모형이에요. 지진은 흉내 낸 흔들림이고, 건물은 알아보기 쉽게 10배 크게 흔들려 보여요. 진짜 건물은 땅의 단단함, 모양, 재료까지 따져서 전문가가 설계해요.</p>
+      </details>
+    </section>
+  </main>
+</div>
+<script src="../assets/nav.js"></script>
+<script type="module" src="../assets/quake/quake.js"></script>
+</body>
+</html>

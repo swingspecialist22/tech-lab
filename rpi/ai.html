@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI 카메라 프로젝트 · 라즈베리파이 · 기술 실습실</title>
+<meta name="description" content="카메라로 물건을 AI에게 가르치고, AI가 알아본 결과로 파이썬 코드를 짜서 라즈베리파이 분리수거 로봇을 움직여 보는 실습입니다.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍓</text></svg>">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <div class="scrim"></div>
+  <main class="main">
+    <div class="page-h">
+      <h1>AI 카메라 프로젝트</h1>
+      <p>물건을 AI에게 가르치고, AI가 알아본 결과로 분리수거 로봇을 움직여 보세요.</p>
+    </div>
+    <div class="work ai">
+      <section class="panel">
+        <div class="panel-h"><b>① AI 가르치기</b></div>
+        <div class="cam-box">
+          <video id="video" playsinline muted hidden></video>
+          <img id="still" alt="시험할 사진" hidden>
+          <p class="cam-msg" id="camMsg"></p>
+          <span class="see" id="seeLbl" hidden></span>
+        </div>
+        <div class="row cam-row">
+          <button class="btn primary" id="camOn">📷 카메라 켜기</button>
+          <button class="btn" id="camFlip" hidden aria-label="앞뒤 카메라 바꾸기">🔄</button>
+          <span class="spacer"></span>
+          <label class="btn sm">🖼️ 사진으로 시험<input type="file" id="testFile" accept="image/*" hidden></label>
+          <button class="btn sm" id="clearStill" hidden>사진 빼기</button>
+        </div>
+        <p class="ai-msg" id="aiMsg" hidden></p>
+        <p class="ai-how">물건을 보여 주며 <b>누르고 찍기</b>를 꾹 누르세요. 종류마다 20장쯤이면 돼요.</p>
+        <div class="classes" id="classes"></div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn sm" id="addCls">＋ 종류 더하기</button>
+          <span class="spacer"></span>
+          <button class="btn sm" id="resetAi">사진 모두 지우기</button>
+        </div>
+        <details class="why">
+          <summary>AI는 어떻게 알아볼까요?</summary>
+          <p>사진마다 생김새를 나타내는 숫자 256개를 뽑아 두고, 지금 화면과 가장 닮은 사진 7장이 어느 종류인지 세어 골라요. 많이 닮을수록 % 가 높아요.</p>
+          <p>'없음'에는 아무것도 들지 않은 화면을 가르쳐야 물건이 없을 때 헷갈리지 않아요.</p>
+          <p>사진은 이 기기 안에서만 쓰고 어디에도 보내지 않아요. 새로 고침하면 지워져요.</p>
+        </details>
+      </section>
+
+      <section class="panel">
+        <div class="panel-h"><b>② 라즈베리파이로 움직이기</b></div>
+        <div class="robot-box">
+          <svg class="robot" id="robot" viewBox="0 0 560 300" role="img" aria-label="분리수거 로봇: 카메라, 서보 모터 팔, 통 세 개, LED 세 개, 부저"></svg>
+          <div class="warn-msg off" id="warn" role="alert" title="눌러서 닫기"></div>
+        </div>
+        <div class="row">
+          <button class="btn primary" id="run">▶ 실행</button>
+          <button class="btn" id="stop" disabled>■ 멈춤</button>
+          <span class="spacer"></span>
+          <label class="toggle"><input type="checkbox" id="sound" checked>소리</label>
+          <button class="btn sm" id="resetCode">처음 코드로</button>
+        </div>
+        <div class="editor">
+          <pre class="gutter" id="gutter" aria-hidden="true"></pre>
+          <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="파이썬 코드"></textarea>
+        </div>
+        <p class="err" id="err" hidden></p>
+        <p class="hint" id="hint" hidden></p>
+        <div class="serial-h"><b>셸 (print 결과)</b><button class="btn sm" id="clearOut">지우기</button></div>
+        <pre class="serial" id="out"></pre>
+        <details class="why">
+          <summary>camera.see()와 로봇 부품</summary>
+          <p>camera.see()는 AI가 알아본 종류 이름을 돌려줘요. 잘 모르겠으면 None이에요. camera.confidence()는 얼마나 확실한지(0~1), camera.wait_for("캔")은 캔이 보일 때까지 기다려요.</p>
+          <p>로봇 부품: 빨강 LED GPIO22, 노랑 LED GPIO27, 초록 LED GPIO17, 서보 모터 GPIO18, 부저 GPIO23</p>
+          <p>ai 모듈은 이 실습용으로 만든 거예요. 실제 라즈베리파이에서는 카메라 모듈과 TensorFlow Lite 같은 도구로 같은 일을 해요.</p>
+        </details>
+      </section>
+    </div>
+  </main>
+</div>
+<script src="../assets/nav.js"></script>
+<script type="module" src="../assets/rpi/ai.js"></script>
+</body>
+</html>

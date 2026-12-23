@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>우리 마을 전기 만들기 · 에너지 · 기술 실습실</title>
+<meta name="description" content="마을 지도에 태양광, 풍력, 수력, 조력, 지열, 바이오, 연료 전지 발전소와 저장 장치를 지어 맑은 날, 흐린 날, 바람 없는 날에도 전기가 끊기지 않게 해 보는 신재생 에너지 실습입니다.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <div class="scrim"></div>
+  <main class="main">
+    <div class="page-h">
+      <h1>우리 마을 전기 만들기</h1>
+      <p>발전소를 지어 마을에 전기가 끊기지 않게 해 보세요.</p>
+    </div>
+    <div class="row" style="margin-bottom:14px">
+      <div class="seg" id="stage">
+        <button class="on" data-s="0">1단계</button>
+        <button data-s="1">2단계</button>
+        <button data-s="2">3단계</button>
+        <button data-s="free">자유</button>
+      </div>
+      <span class="spacer"></span>
+      <span class="score money" id="money"></span>
+    </div>
+    <div class="work town">
+      <section class="panel">
+        <div class="pal" id="pal"></div>
+        <div class="pal-desc" id="desc"></div>
+        <div class="map" id="map">
+          <div class="clock" id="clock" hidden></div>
+        </div>
+        <div class="ter-legend" id="legend"></div>
+      </section>
+
+      <section class="panel">
+        <p class="mission" id="mission"></p>
+        <div class="row">
+          <div class="days" id="days"></div>
+          <span class="spacer"></span>
+          <button class="btn" id="skip" hidden>바로 결과</button>
+          <button class="btn primary" id="run">▶ 하루 돌려 보기</button>
+        </div>
+        <div class="chart" id="chart"></div>
+        <div class="totals" id="totals"></div>
+        <div class="msg" id="msg"></div>
+        <div class="row" style="margin-top:6px">
+          <button class="btn" id="clearAll">모두 없애기</button>
+          <span class="spacer"></span>
+          <button class="btn" id="next" hidden>다음 단계 →</button>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+<script src="../assets/nav.js"></script>
+<script src="../assets/town.js"></script>
+</body>
+</html>

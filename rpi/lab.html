@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>파이썬으로 부품 제어 · 라즈베리파이 · 기술 실습실</title>
+<meta name="description" content="라즈베리파이 GPIO 핀에 LED, 버튼, 부저, 서보 모터를 브레드보드로 연결하고 파이썬(gpiozero) 코드를 짜서 실행해 보는 가상 실습입니다.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍓</text></svg>">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <div class="scrim"></div>
+  <main class="main">
+    <div class="lab-head">
+      <div class="page-h">
+        <h1>파이썬으로 부품 제어</h1>
+        <p>라즈베리파이 핀에 부품을 잇고, 파이썬 코드로 움직여 보세요.</p>
+      </div>
+      <div class="seg wrap" id="mis"></div>
+    </div>
+    <div class="work ardu pi-lab">
+      <section class="panel ckt-l">
+        <div class="pal-a" id="pal"></div>
+        <div class="ckt-box">
+          <div class="ckt-wrap" id="ckt"></div>
+          <span class="ptip" id="ptip" aria-live="polite"></span>
+          <div class="zoom">
+            <button class="btn sm" id="zin" aria-label="크게 보기">＋</button>
+            <button class="btn sm" id="zout" aria-label="작게 보기">－</button>
+          </div>
+          <div class="warn-msg off" id="warn" role="alert" title="눌러서 닫기"></div>
+          <div class="goal-msg narrow off" id="goal" role="status" title="눌러서 닫기"></div>
+        </div>
+        <div class="selbar" id="selbar" hidden></div>
+        <p class="ckt-msg" id="cmsg"></p>
+        <div class="row" style="margin-top:8px">
+          <span class="spacer"></span>
+          <button class="btn sm" id="clearCkt">회로 모두 지우기</button>
+        </div>
+        <details class="why">
+          <summary>코드의 숫자는 핀 순서가 아니라 GPIO 번호예요</summary>
+          <p>LED(17)의 17은 GPIO17이에요. 보드에서 GPIO17은 위에서 11번째 핀이에요. 핀 위에 손가락(마우스)을 올리면 몇 번 핀인지 알려 줘요.</p>
+          <p>라즈베리파이 핀은 3.3V예요. 5V 핀을 GPIO 핀에 바로 이으면 망가질 수 있어요.</p>
+          <p>라즈베리파이에는 아날로그 입력 핀이 없어서 가변저항, 조도 센서는 따로 변환 칩(ADC)을 달아야 해요. 그래서 이 실습에서는 빼 두었어요.</p>
+        </details>
+      </section>
+
+      <section class="panel">
+        <p class="mission" id="mission"></p>
+        <p class="wiring" id="wiring"></p>
+        <div class="row">
+          <button class="btn primary" id="run">▶ 실행</button>
+          <button class="btn" id="stop" disabled>■ 멈춤</button>
+          <span class="spacer"></span>
+          <label class="toggle"><input type="checkbox" id="sound" checked>소리</label>
+          <button class="btn sm" id="resetCode">처음 코드로</button>
+        </div>
+        <div class="inputs" id="inputs"></div>
+        <div class="editor">
+          <pre class="gutter" id="gutter" aria-hidden="true"></pre>
+          <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="파이썬 코드"></textarea>
+        </div>
+        <p class="err" id="err" hidden></p>
+        <p class="hint" id="hint" hidden></p>
+        <div class="serial-h"><b>셸 (print 결과)</b><button class="btn sm" id="clearOut">지우기</button></div>
+        <pre class="serial" id="out"></pre>
+        <div class="msg" id="msg"></div>
+        <details class="why">
+          <summary>파이썬은 들여쓰기로 묶어요</summary>
+          <p>while, if, for, def 줄 끝에는 :(콜론)을 쓰고, 그 안에 들어갈 줄은 빈칸 4칸을 띄어 써요. 엔터를 치면 알아서 띄어 줘요.</p>
+          <p>sleep(1)은 1초, sleep(0.5)는 0.5초를 기다려요. 아두이노의 delay(1000)과 같아요.</p>
+        </details>
+      </section>
+    </div>
+
+    <section class="panel real-pi" id="realPi" data-board="5">
+      <details class="why">
+        <summary>🍓 진짜 라즈베리파이로 해 보기</summary>
+        <div class="row pi-pick">
+          <b>내 보드</b>
+          <div class="seg sm" id="piPick">
+            <button type="button" data-b="4">라즈베리파이 4</button>
+            <button type="button" data-b="5" class="on">라즈베리파이 5</button>
+          </div>
+        </div>
+        <p>핀 순서와 코드는 4와 5가 같아요. 여기서 짠 코드를 그대로 옮기면 돼요.</p>
+        <h3>준비물</h3>
+        <ul>
+          <li>microSD 카드(32GB쯤)와 PC에 꽂을 카드 리더기</li>
+          <li>전원 어댑터: <span data-pi="4">USB-C 5V 3A(15W)</span><span data-pi="5">USB-C 27W(5V 5A) 공식 어댑터</span></li>
+          <li>모니터, 마이크로 HDMI 케이블, 키보드, 마우스</li>
+          <li data-pi="5">쿨러(방열판과 팬). 없으면 뜨거워져서 느려질 수 있어요.</li>
+          <li>브레드보드, 점퍼선(암-수), 실습에 쓴 부품. 도레미는 수동 부저, 초인종은 능동 부저가 필요해요.</li>
+        </ul>
+        <h3>처음 켜기</h3>
+        <ol>
+          <li>PC에 Raspberry Pi Imager를 깔고 microSD에 라즈베리파이 OS를 넣어요. 기기는 <b data-pi="4">Raspberry Pi 4</b><b data-pi="5">Raspberry Pi 5</b>를 골라요.</li>
+          <li>microSD를 보드 뒷면 칸에 꽂고, 모니터·키보드·마우스를 이은 다음 전원을 맨 마지막에 꽂아요.</li>
+          <li>처음 켜면 나라, 와이파이, 이름과 비밀번호를 정해요. 화면에 나오는 대로 하면 돼요.</li>
+          <li>메뉴 → Programming(프로그래밍) → Thonny를 열고, 코드를 붙여 넣은 뒤 Run을 눌러요. 멈출 때는 Stop.</li>
+        </ol>
+        <h3>주의</h3>
+        <ul>
+          <li>부품은 전원을 끈 다음 꽂고 빼요.</li>
+          <li>GPIO 핀에 5V를 잇지 말고, LED에는 꼭 저항을 함께 달아요.</li>
+          <li>끌 때는 메뉴에서 Shutdown(시스템 종료)을 누르고, 초록 불이 꺼진 뒤 전원을 빼요.</li>
+          <li data-pi="5">RPi.GPIO 방식 코드는 5에서 안 돌 수 있어요. gpiozero 방식(LED, Button…)으로 써요.</li>
+          <li>서보 모터는 진짜 보드에서 조금 떨릴 수 있어요.</li>
+        </ul>
+      </details>
+    </section>
+  </main>
+</div>
+<script src="../assets/nav.js"></script>
+<script type="module" src="../assets/rpi/lab.js"></script>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>스마트팜 · 아두이노 · 기술 실습실</title>
+<meta name="description" content="흙 물기, 온도, 빛 센서로 온실을 살피고 물 펌프, 환풍기, 식물 조명을 자동으로 켜는 아두이노 코드를 짜 보거나, 규칙을 정해 상추를 30일 동안 키워 보는 스마트팜 실습입니다.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥬</text></svg>">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <div class="scrim"></div>
+  <main class="main">
+    <div class="lab-head">
+      <div class="page-h">
+        <h1>스마트팜</h1>
+        <p>센서로 온실을 살피고, 물·바람·빛을 자동으로 맞춰 보세요.</p>
+      </div>
+      <div class="row">
+        <div id="misRow"><div class="seg wrap" id="mis"></div></div>
+        <div class="seg" id="tabs">
+          <button data-t="code">코드로 자동화</button>
+          <button data-t="game">키우기 게임</button>
+        </div>
+      </div>
+    </div>
+    <div class="work ardu">
+      <section class="panel">
+        <div class="pal-a" id="wxs" hidden></div>
+        <div class="ckt-box">
+          <canvas class="farm" id="farm" aria-label="스마트팜 온실"></canvas>
+          <div class="warn-msg off" id="warn" role="alert" title="눌러서 닫기"></div>
+          <div class="goal-msg top off" id="goal" role="status" title="눌러서 닫기"></div>
+        </div>
+        <div class="row trk-bar">
+          <b class="clock" id="clock">1일째 06:00</b>
+          <span class="wx-now" id="wxNow"></span>
+          <span class="spacer"></span>
+          <button class="chip" id="fast" aria-pressed="false">⏩ 빠르게</button>
+        </div>
+        <div class="days" id="days"></div>
+        <div class="rdash">
+          <div class="rd"><span>💧 흙 물기</span><b id="dM">-</b><small class="an" id="rM"></small></div>
+          <div class="rd"><span>🌡️ 온도</span><b id="dT">-</b><small class="an" id="rT"></small></div>
+          <div class="rd"><span>☀️ 햇빛</span><b id="dS">-</b><small class="an" id="rS"></small></div>
+          <div class="rd"><span>🥬 상추</span><b id="dG">-</b><small class="st" id="dH"></small></div>
+        </div>
+        <canvas class="chart" id="chart" aria-label="흙 물기, 온도, 햇빛 그래프"></canvas>
+        <div class="clegend"><span><i style="background:#2563eb"></i>흙 물기</span><span><i style="background:#ef4444"></i>온도</span><span><i style="background:#facc15"></i>햇빛</span><span><i style="background:#3b82f6"></i><i style="background:#0d9488"></i><i style="background:#ec4899"></i>펌프·환풍기·조명 켜짐</span></div>
+      </section>
+
+      <section class="panel" id="codeSide">
+        <p class="mission" id="mission"></p>
+        <p class="wiring">연결: 흙 물기 센서 A0, 온도 센서 A1, 빛 센서 A2(지붕 위) / 물 펌프 7번, 환풍기 8번, 식물 조명 9번(~)</p>
+        <div class="row">
+          <button class="btn primary" id="run">▶ 실행</button>
+          <button class="btn" id="stop" disabled>■ 멈춤</button>
+          <span class="spacer"></span>
+          <button class="btn sm" id="resetCode">처음 코드로</button>
+        </div>
+        <div class="editor">
+          <pre class="gutter" id="gutter" aria-hidden="true"></pre>
+          <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="아두이노 코드"></textarea>
+        </div>
+        <p class="err" id="err" hidden></p>
+        <div class="serial-h"><b>시리얼 모니터</b><button class="btn sm" id="clearSerial">지우기</button></div>
+        <pre class="serial" id="serial"></pre>
+        <div class="msg" id="msg"></div>
+      </section>
+
+      <section class="panel" id="gameSide" hidden>
+        <p class="mission">규칙을 정해 상추 20포기를 30일 동안 키워 보세요. 많이 거두고 물·전기를 아낄수록 돈이 많이 남아요.</p>
+        <p class="wiring">상추는 서늘하고(15~25°C) 촉촉한 흙, 넉넉한 빛을 좋아해요. 밤에는 쉬어야 해요.</p>
+        <div class="rules">
+          <div class="rule" id="rowPump">
+            <label class="rt"><input type="checkbox" id="rPump"> 💧 물 펌프</label>
+            <div class="rs">흙 물기가 <b id="tPump"></b>보다 낮으면 켜기</div>
+            <input type="range" id="vPump" min="10" max="90" step="5" aria-label="물 펌프를 켜는 흙 물기">
+          </div>
+          <div class="rule" id="rowFan">
+            <label class="rt"><input type="checkbox" id="rFan"> 🌀 환풍기</label>
+            <div class="rs">온도가 <b id="tFan"></b>보다 높으면 켜기</div>
+            <input type="range" id="vFan" min="10" max="40" step="1" aria-label="환풍기를 켜는 온도">
+          </div>
+          <div class="rule" id="rowLed">
+            <label class="rt"><input type="checkbox" id="rLed"> 💡 식물 조명</label>
+            <div class="rs">햇빛이 <b id="tLed"></b>보다 약하면 켜기 <label class="sm"><input type="checkbox" id="rDay"> 낮(6~20시)에만</label></div>
+            <input type="range" id="vLed" min="0" max="100" step="5" aria-label="조명을 켜는 햇빛">
+          </div>
+        </div>
+        <div class="row">
+          <button class="btn primary" id="grow">▶ 키우기 시작</button>
+          <button class="btn" id="gstop" disabled>■ 멈춤</button>
+          <span class="spacer"></span>
+          <span class="best" id="gbest"></span>
+        </div>
+        <div class="gres">
+          <div><span>상추</span><b id="gKg">-</b></div>
+          <div><span>쓴 물</span><b id="gW">-</b></div>
+          <div><span>쓴 전기</span><b id="gE">-</b></div>
+        </div>
+        <div class="msg" id="gmsg"></div>
+      </section>
+    </div>
+  </main>
+</div>
+<script src="../assets/nav.js"></script>
+<script type="module" src="../assets/ardu/farm.js"></script>
+</body>
+</html>

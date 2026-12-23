@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI 자율주행 로봇 · 라즈베리파이 · 기술 실습실</title>
+<meta name="description" content="라즈베리파이와 아두이노를 USB로 이어, 라즈베리파이(파이썬)는 판단하고 아두이노(C)는 바퀴와 초음파 센서를 맡는 AI 자율주행 로봇을 만들어 보는 실습입니다.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚗</text></svg>">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <div class="scrim"></div>
+  <main class="main">
+    <div class="lab-head">
+      <div class="page-h">
+        <h1>AI 자율주행 로봇</h1>
+        <p>라즈베리파이가 판단하고, 아두이노가 바퀴를 돌려요.</p>
+      </div>
+      <div class="seg wrap" id="mis"></div>
+    </div>
+    <div class="work rover" id="work">
+      <section class="panel">
+        <div class="ckt-box">
+          <canvas class="trk" id="field" aria-label="로봇이 달리는 바닥판"></canvas>
+          <div class="warn-msg off" id="warn" role="alert" title="눌러서 닫기"></div>
+          <div class="goal-msg off" id="goal" role="status" title="눌러서 닫기"></div>
+        </div>
+        <div class="link" id="link" aria-label="두 보드 사이 USB 통신">
+          <div class="lk-b pi"><i class="led" id="piLed"></i><b>🍓 라즈베리파이</b><small id="piSt">멈춤</small></div>
+          <div class="lk-usb" id="usb"><span class="lk-cable"></span><span class="lk-l">USB</span></div>
+          <div class="lk-b ar"><i class="led" id="arLed"></i><b>🔌 아두이노</b><small id="arSt">멈춤</small></div>
+        </div>
+        <div class="rdash">
+          <div class="rd"><span>왼쪽 바퀴 <small>5·4번</small></span><div class="bim"><i id="mL"></i></div><b id="wL">멈춤</b></div>
+          <div class="rd"><span>오른쪽 바퀴 <small>6·7번</small></span><div class="bim"><i id="mR"></i></div><b id="wR">멈춤</b></div>
+          <div class="rd"><span>초음파 거리 <small>9·10번</small></span><b id="dist">-</b></div>
+          <div class="rd"><span>AI가 본 것</span><b id="seeTxt">-</b></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <p class="mission" id="mission"></p>
+        <p class="wiring" id="promise"></p>
+        <div class="seg tabs" id="tabs">
+          <button data-t="pi">🍓 라즈베리파이</button>
+          <button data-t="ar">🔌 아두이노</button>
+          <button data-t="ai">📷 AI 가르치기</button>
+        </div>
+        <div class="row run-row">
+          <button class="btn primary" id="run">▶ 실행</button>
+          <button class="btn" id="stop" disabled>■ 멈춤</button>
+          <small class="lang" id="langTxt"></small>
+          <span class="spacer"></span>
+          <button class="btn sm" id="resetCode">처음 코드로</button>
+        </div>
+        <div id="paneCode">
+          <div id="boxPi">
+            <div class="editor py" id="edPi">
+              <pre class="gutter" id="gutPi" aria-hidden="true"></pre>
+              <textarea id="codePi" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="라즈베리파이 파이썬 코드"></textarea>
+            </div>
+            <p class="err" id="errPi" hidden></p>
+          </div>
+          <div id="boxAr" hidden>
+            <div class="editor" id="edAr">
+              <pre class="gutter" id="gutAr" aria-hidden="true"></pre>
+              <textarea id="codeAr" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="아두이노 코드"></textarea>
+            </div>
+            <p class="err" id="errAr" hidden></p>
+          </div>
+          <p class="hint" id="hint" hidden></p>
+          <div class="serial-h"><b>셸 · 통신 기록</b><button class="btn sm" id="clearOut">지우기</button></div>
+          <pre class="serial log" id="out"></pre>
+        </div>
+        <div id="paneAi" hidden>
+          <div class="cam-wrap">
+            <div class="cam-box">
+              <video id="video" playsinline muted hidden></video>
+              <img id="still" alt="시험할 사진" hidden>
+              <p class="cam-msg" id="camMsg"></p>
+              <span class="see" id="seeLbl" hidden></span>
+            </div>
+            <div class="cam-side">
+              <button class="btn primary" id="camOn">📷 카메라 켜기</button>
+              <button class="btn sm" id="camFlip" hidden aria-label="앞뒤 카메라 바꾸기">🔄 앞뒤 바꾸기</button>
+              <label class="btn sm">🖼️ 사진으로 시험<input type="file" id="testFile" accept="image/*" hidden></label>
+              <button class="btn sm" id="clearStill" hidden>사진 빼기</button>
+              <p class="ai-how">카드를 보여 주며 <b>누르고 찍기</b>를 꾹 눌러요. 20장쯤이면 돼요.</p>
+            </div>
+          </div>
+          <p class="ai-msg" id="aiMsg" hidden></p>
+          <div class="classes" id="classes"></div>
+          <div class="row" style="margin-top:8px">
+            <button class="btn sm" id="addCls">＋ 종류 더하기</button>
+            <span class="spacer"></span>
+            <button class="btn sm" id="resetAi">사진 모두 지우기</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel real-pi">
+      <details class="why">
+        <summary>🚗 진짜 로봇으로 해 보기</summary>
+        <p>여기서 짠 두 코드를 그대로 옮기면 돼요. 라즈베리파이 4와 5 모두 같아요.</p>
+        <h3>준비물</h3>
+        <ul>
+          <li>라즈베리파이, 아두이노 우노, 둘을 잇는 USB 케이블</li>
+          <li>바퀴 두 개 달린 로봇 바닥판, 모터 드라이버, 초음파 센서(HC-SR04)</li>
+          <li>모터용 건전지, 라즈베리파이용 보조 배터리</li>
+        </ul>
+        <h3>순서</h3>
+        <ol>
+          <li>PC의 아두이노 IDE로 🔌 아두이노 코드를 아두이노에 올려요.</li>
+          <li>모터 드라이버는 왼쪽 바퀴 5번(속도)·4번(방향), 오른쪽 바퀴 6번·7번에, 초음파 센서는 Trig 9번·Echo 10번에 이어요.</li>
+          <li>아두이노를 USB로 라즈베리파이에 꽂아요. 터미널에 <code>ls /dev/ttyACM*</code>를 쳐서 이름을 확인해요. 호환 보드는 <code>/dev/ttyUSB0</code>일 수 있어요.</li>
+          <li>라즈베리파이의 Thonny에서 🍓 파이썬 코드를 열고 Run을 눌러요.</li>
+        </ol>
+        <h3>주의</h3>
+        <ul>
+          <li>serial 모듈이 없다고 나오면 터미널에서 <code>sudo apt install python3-serial</code>로 깔아요.</li>
+          <li>모터는 건전지로 따로 전기를 넣어요. 라즈베리파이 핀에 모터를 바로 이으면 안 돼요.</li>
+          <li>ai 모듈은 이 실습용이에요. 진짜 로봇은 카메라 모듈과 TensorFlow Lite 같은 도구로 같은 일을 해요.</li>
+        </ul>
+      </details>
+    </section>
+  </main>
+</div>
+<script src="../assets/nav.js"></script>
+<script type="module" src="../assets/rpi/rover.js"></script>
+</body>
+</html>

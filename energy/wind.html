@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>풍력 발전기 실험 · 에너지 · 기술 실습실</title>
+<meta name="description" content="바람 세기, 날개 길이, 날개 각도, 탑 높이를 바꿔 가며 풍력 발전기가 만드는 전기를 재고, 무엇이 전기를 크게 늘리는지 찾아보는 실험입니다.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+<link rel="stylesheet" href="../assets/site.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <div class="scrim"></div>
+  <main class="main">
+    <div class="page-h">
+      <h1>풍력 발전기 실험</h1>
+      <p>조건을 바꿔 가며 전기를 재고, 무엇이 전기를 크게 늘리는지 찾아보세요.</p>
+    </div>
+    <div class="row" style="margin-bottom:14px">
+      <div class="seg" id="mis">
+        <button class="on" data-m="0">바람 세기</button>
+        <button data-m="1">날개 길이</button>
+        <button data-m="2">날개 각도</button>
+        <button data-m="3">탑 높이</button>
+        <button data-m="4">자유 실험</button>
+      </div>
+    </div>
+    <div class="work">
+      <section class="panel">
+        <div class="viewer sky" id="v3d">
+          <div class="vbar" style="justify-content:flex-end">
+            <label class="toggle chip"><input type="checkbox" id="optDisc">날개가 지나는 원</label>
+          </div>
+          <div class="hint">드래그해서 돌려 보세요</div>
+        </div>
+        <div class="nowbar">
+          <span>만드는 전기</span>
+          <div class="meter wind"><i id="meter"></i></div>
+          <b class="kw" id="nowV">0 kW</b>
+        </div>
+        <p class="now-sub" id="nowSub"></p>
+      </section>
+
+      <section class="panel">
+        <p class="mission" id="mission"></p>
+        <div class="cond"><span class="cond-l w">바람 세기</span>
+          <input type="range" id="wind" min="1" max="10" step="1" value="3" class="grow" aria-label="바람 세기">
+          <b class="tilt-v w" id="windV">3 m/s</b>
+        </div>
+        <div class="cond"><span class="cond-l w">날개 길이</span>
+          <div class="seg sm" id="len">
+            <button data-v="10">10 m</button>
+            <button data-v="20">20 m</button>
+            <button data-v="30">30 m</button>
+            <button data-v="40">40 m</button>
+          </div>
+        </div>
+        <div class="cond"><span class="cond-l w">날개 각도</span>
+          <input type="range" id="pitch" min="0" max="90" step="5" value="20" class="grow" aria-label="날개 각도">
+          <b class="tilt-v" id="pitchV">20°</b>
+          <svg class="pitch-ico" id="pitchIco" viewBox="0 0 60 48" aria-hidden="true"></svg>
+        </div>
+        <div class="cond"><span class="cond-l w">탑 높이</span>
+          <div class="seg sm" id="hgt">
+            <button data-v="40">40 m</button>
+            <button data-v="60">60 m</button>
+            <button data-v="80">80 m</button>
+            <button data-v="100">100 m</button>
+            <button data-v="120">120 m</button>
+          </div>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn primary" id="recBtn">📋 기록하기</button>
+          <span class="spacer"></span>
+          <button class="btn" id="clearRec">기록 지우기</button>
+        </div>
+        <div class="chart" id="chart"></div>
+        <div class="rec-wrap"><table class="rec" id="recT"></table></div>
+        <div class="row ans" id="ans"></div>
+        <div class="msg" id="msg"></div>
+      </section>
+    </div>
+  </main>
+</div>
+<script src="../assets/nav.js"></script>
+<script type="module" src="../assets/wind.js"></script>
+</body>
+</html>

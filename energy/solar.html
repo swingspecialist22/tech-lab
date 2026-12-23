@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>태양광 패널 실험 · 에너지 · 기술 실습실</title>
+<meta name="description" content="계절, 방향, 기울기를 바꿔 가며 태양광 패널이 하루 동안 만드는 전기를 재고, 가장 많이 만드는 방향과 각도를 찾아보는 실험입니다.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+<link rel="stylesheet" href="../assets/site.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <div class="scrim"></div>
+  <main class="main">
+    <div class="page-h">
+      <h1>태양광 패널 실험</h1>
+      <p>조건을 바꿔 가며 하루 발전량을 재고, 가장 많이 만드는 조건을 찾아보세요.</p>
+    </div>
+    <div class="row" style="margin-bottom:14px">
+      <div class="seg" id="mis">
+        <button class="on" data-m="0">방향 찾기</button>
+        <button data-m="1">봄·가을 각도</button>
+        <button data-m="2">여름 각도</button>
+        <button data-m="3">겨울 각도</button>
+        <button data-m="4">자유 실험</button>
+      </div>
+    </div>
+    <div class="work">
+      <section class="panel">
+        <div class="viewer" id="v3d">
+          <div class="vbar" style="justify-content:flex-end">
+            <label class="toggle chip"><input type="checkbox" id="optNormal">패널 수직선</label>
+          </div>
+          <div class="hint">드래그해서 돌려 보세요</div>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn" id="play" aria-label="시간 흐르기">▶</button>
+          <input type="range" id="hour" min="4" max="20" step="0.25" value="12" class="grow" aria-label="시각">
+          <b class="hour-v" id="hourV">12시</b>
+        </div>
+        <div class="nowbar">
+          <span>지금 만드는 전기</span>
+          <div class="meter"><i id="meter"></i></div>
+          <b id="nowV">0%</b>
+        </div>
+      </section>
+
+      <section class="panel">
+        <p class="mission" id="mission"></p>
+        <div class="cond"><span class="cond-l">계절</span>
+          <div class="seg sm" id="season">
+            <button data-s="summer">여름</button>
+            <button data-s="equinox">봄·가을</button>
+            <button data-s="winter">겨울</button>
+          </div>
+        </div>
+        <div class="cond"><span class="cond-l">방향</span>
+          <div class="seg sm" id="dir">
+            <button data-a="90">동</button>
+            <button data-a="135">남동</button>
+            <button data-a="180">남</button>
+            <button data-a="225">남서</button>
+            <button data-a="270">서</button>
+            <button data-a="0">북</button>
+          </div>
+        </div>
+        <div class="cond"><span class="cond-l">기울기</span>
+          <input type="range" id="tilt" min="0" max="90" step="5" value="30" class="grow" aria-label="기울기">
+          <b class="tilt-v" id="tiltV">30°</b>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn primary" id="measure">☀️ 하루 재 보기</button>
+          <button class="btn" id="check">확인하기</button>
+          <span class="spacer"></span>
+          <button class="btn" id="clearRec">기록 지우기</button>
+        </div>
+        <div class="chart" id="chart"></div>
+        <div class="rec-wrap"><table class="rec" id="rec"></table></div>
+        <div class="msg" id="msg"></div>
+      </section>
+    </div>
+  </main>
+</div>
+<script src="../assets/nav.js"></script>
+<script type="module" src="../assets/solar.js"></script>
+</body>
+</html>

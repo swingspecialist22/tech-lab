@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>돌려 보며 비교하기 · 정투상도 · 기술 실습실</title>
+<meta name="description" content="입체를 돌려 보며 정면도, 평면도, 우측면도와 비교합니다. 숨은선과 면 색으로 어느 면이 어느 도면이 되는지 확인합니다.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📐</text></svg>">
+<link rel="stylesheet" href="../assets/site.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <div class="scrim"></div>
+  <main class="main">
+    <div class="page-h">
+      <h1>돌려 보며 비교하기</h1>
+      <p>입체를 돌려 보고, 도면을 누르면 그 방향에서 볼 수 있어요.</p>
+    </div>
+    <div class="shapes" id="shapes"></div>
+    <div class="work">
+      <section class="panel">
+        <div class="viewer" id="v3d">
+          <div class="vbar">
+            <button class="chip on" data-v="iso">입체</button>
+            <button class="chip c-front" data-v="front">정면</button>
+            <button class="chip c-top" data-v="top">평면</button>
+            <button class="chip c-right" data-v="right">우측면</button>
+          </div>
+          <div class="hint">드래그해서 돌려 보세요</div>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="panel-h">
+          <b>정투상도<small>제3각법</small></b>
+          <div class="row">
+            <label class="toggle"><input type="checkbox" id="optHidden" checked>숨은선</label>
+            <label class="toggle"><input type="checkbox" id="optColor" checked>면 색</label>
+          </div>
+        </div>
+        <div class="views-wrap" id="views"></div>
+      </section>
+    </div>
+  </main>
+</div>
+<script src="../assets/nav.js"></script>
+<script type="module">
+import { Shape, PRESETS, VIEWS, Viewer3D, drawThreeViews, fontsReady } from '../assets/ortho.js';
+await fontsReady;
+
+const $ = id => document.getElementById(id);
+const shapes = PRESETS.map(p => ({ name: p.name, s: Shape.fromLayers(p.layers) }));
+const viewer = new Viewer3D($('v3d'));
+const vbtns = [...document.querySelectorAll('#v3d [data-v]')];
+let cur = 0, view = 'iso', lastW = 0;
+
+function redraw() {
+  drawThreeViews($('views'), shapes[cur].s, {
+    hidden: $('optHidden').checked, fill: $('optColor').checked,
+    highlight: VIEWS.includes(view) ? view : null, onPick: v => setView(v),
+  });
+}
+function setView(v, ms = 550) {
+  view = v;
+  viewer.setView(v, ms);
+  vbtns.forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  redraw();
+}
+function pick(i) {
+  cur = i;
+  [...$('shapes').children].forEach((b, j) => b.classList.toggle('on', j === i));
+  viewer.setShape(shapes[i].s);
+  setView('iso', 0);
+}
+
+shapes.forEach((x, i) => {
+  const b = document.createElement('button');
+  b.className = 'chip'; b.textContent = x.name; b.onclick = () => pick(i);
+  $('shapes').appendChild(b);
+});
+vbtns.forEach(b => b.onclick = () => setView(b.dataset.v));
+viewer.controls.addEventListener('start', () => {
+  if (view === 'free') return;
+  view = 'free';
+  vbtns.forEach(b => b.classList.remove('on'));
+  redraw();
+});
+$('optHidden').onchange = redraw;
+$('optColor').onchange = () => { viewer.o.faceColors = $('optColor').checked; viewer.setShape(shapes[cur].s); redraw(); };
+new ResizeObserver(() => { const w = $('views').clientWidth; if (w !== lastW) { lastW = w; redraw(); } }).observe($('views'));
+pick(0);
+</script>
+</body>
+</html>

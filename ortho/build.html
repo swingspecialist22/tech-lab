@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>쌓으며 도면 보기 · 정투상도 · 기술 실습실</title>
+<meta name="description" content="정투상도를 보고 블록을 똑같이 쌓아 보거나, 자유롭게 쌓으며 정면도, 평면도, 우측면도가 어떻게 바뀌는지 확인합니다.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📐</text></svg>">
+<link rel="stylesheet" href="../assets/site.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <div class="scrim"></div>
+  <main class="main">
+    <div class="page-h">
+      <h1>쌓으며 도면 보기</h1>
+      <p id="sub"></p>
+    </div>
+    <div class="row" style="margin-bottom:14px">
+      <div class="seg" id="task">
+        <button class="on" data-k="quiz">도면 보고 쌓기</button>
+        <button data-k="free">자유롭게 쌓기</button>
+      </div>
+      <div class="seg" id="level">
+        <button class="on" data-l="easy">쉬움</button>
+        <button data-l="hard">어려움</button>
+      </div>
+      <span class="spacer"></span>
+      <span class="score" id="scoreBox">맞힌 문제 <b id="solved">0</b></span>
+    </div>
+    <div class="work" id="work">
+      <section class="panel">
+        <div class="panel-h">
+          <div class="seg" id="mode">
+            <button class="on" data-m="add">＋ 쌓기</button>
+            <button data-m="remove">－ 빼기</button>
+          </div>
+          <div class="row">
+            <button class="btn" id="undo" disabled>되돌리기</button>
+            <button class="btn" id="clear">모두 지우기</button>
+          </div>
+        </div>
+        <div class="viewer" id="v3d">
+          <div class="vbar">
+            <button class="chip on" data-v="iso">입체</button>
+            <button class="chip c-front" data-v="front">정면</button>
+            <button class="chip c-top" data-v="top">평면</button>
+            <button class="chip c-right" data-v="right">우측면</button>
+          </div>
+          <div class="hint" id="hint"></div>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <label class="toggle" id="presetBox">예시 불러오기
+            <select id="preset" class="btn" style="padding:6px 10px"></select>
+          </label>
+          <span class="spacer"></span>
+          <span class="score">블록 <b id="count">0</b>개</span>
+        </div>
+      </section>
+
+      <section class="panel" id="quizPanel">
+        <div class="panel-h">
+          <b>이 도면대로 쌓아 보세요<small>제3각법</small></b>
+          <label class="toggle"><input type="checkbox" id="optMine">내 도면 보기</label>
+        </div>
+        <div class="views-wrap" id="target"></div>
+        <div id="mineBox" hidden>
+          <div class="mine-h">내가 쌓은 입체의 도면</div>
+          <div class="views-wrap" id="mine"></div>
+        </div>
+        <div class="row" style="margin-top:6px">
+          <button class="btn primary" id="check">확인하기</button>
+          <button class="btn" id="reveal">정답 보기</button>
+          <span class="spacer"></span>
+          <button class="btn" id="next">다음 문제 →</button>
+        </div>
+        <div class="msg" id="msg"></div>
+      </section>
+
+      <section class="panel" id="freePanel" hidden>
+        <div class="panel-h">
+          <b>정투상도<small>제3각법</small></b>
+          <div class="row">
+            <label class="toggle"><input type="checkbox" id="optHidden" checked>숨은선</label>
+            <label class="toggle"><input type="checkbox" id="optColor" checked>면 색</label>
+          </div>
+        </div>
+        <div class="views-wrap" id="views"></div>
+      </section>
+    </div>
+  </main>
+</div>
+<script src="../assets/nav.js"></script>
+<script type="module">
+import { Shape, PRESETS, VIEW, VIEWS, Viewer3D, drawThreeViews, computeView, isPlainRect, isConnected, variants, mergeLines, mk, shuffle, fontsReady } from '../assets/ortho.js';
+await fontsReady;
+
+const $ = id => document.getElementById(id);
+const N = 4;
+const viewer = new Viewer3D($('v3d'), { cubeLines: true });
+const vbtns = [...document.querySelectorAll('#v3d [data-v]')];
+const st = { quiz: { S: new Shape(N, N, N), undo: [] }, free: { S: new Shape(N, N, N), undo: [] } };
+let task = 'quiz', level = 'easy', pool = [], idx = 0, solved = 0, counted = false, view = 'iso', lastW = 0, cell = 40;
+let tgt = null, marked = false;
+const cur = () => st[task];
+const viewSig = (s, v) => [...computeView(s, v).lines].map(([k, t]) => k + t).sort().join(',');
+
+/* 쉬움: 바닥에서부터 쌓은 작은 입체(블록 4~9개) */
+function randomStacks(n) {
+  const out = [], seen = new Set(), HS = [0, 1, 1, 1, 2, 2, 3];
+  for (let t = 0; t < 4000 && out.length < n; t++) {
+    const W = 2 + Math.floor(Math.random() * 2), D = 2 + Math.floor(Math.random() * 2);
+    const s0 = new Shape(W, D, 3);
+    for (let x = 0; x < W; x++) for (let y = 0; y < D; y++) {
+      const h = HS[Math.floor(Math.random() * HS.length)];
+      for (let z = 0; z < h; z++) s0.add(x, y, z);
+    }
+    if (s0.count < 4 || s0.count > 9 || !isConnected(s0)) continue;
+    const s = s0.trimmed();
+    if (s.H < 2 || VIEWS.every(v => isPlainRect(computeView(s, v)))) continue;
+    const g = VIEWS.map(v => viewSig(s, v)).join('|');
+    if (seen.has(g)) continue;
+    seen.add(g); out.push(s);
+  }
+  return out;
+}
+/* 어려움: 예시 입체들을 돌리고 뒤집은 것 */
+const HARD = [];
+for (const p of PRESETS) for (const s of variants(Shape.fromLayers(p.layers))) if (s.W <= N && s.D <= N && s.H <= N) HARD.push(s);
+
+function placed(src) {
+  const S = new Shape(N, N, N), ox = Math.floor((N - src.W) / 2), oy = Math.floor((N - src.D) / 2);
+  for (const [x, y, z] of src.list()) S.add(x + ox, y + oy, z);
+  return S;
+}
+function msg(html, cls = '') { $('msg').className = 'msg ' + cls; $('msg').innerHTML = html; }
+
+/* ----- 그리기 ----- */
+function drawFree() {
+  drawThreeViews($('views'), cur().S, {
+    hidden: $('optHidden').checked, fill: $('optColor').checked,
+    highlight: VIEWS.includes(view) ? view : null, onPick: v => setView(v),
+  });
+}
+function drawTarget() {
+  tgt = drawThreeViews($('target'), pool[idx], { hidden: true, fill: true });
+  cell = tgt.cell;
+  marked = false;
+}
+/* 힌트: 목표 도면 위에 다른 곳을 빨갛게 */
+function markCells(v, cells) {
+  const r = tgt.rects[v], c = r.cell, g = mk('g', { 'pointer-events': 'none' }, tgt.svg);
+  for (const k of cells) {
+    const [u, w] = k.split(',').map(Number);
+    mk('rect', { x: r.x + u * c, y: r.y + (r.rows - 1 - w) * c, width: c, height: c, fill: '#dc2626', opacity: 0.28 }, g);
+  }
+}
+function markLines(v, keys) {
+  const r = tgt.rects[v], c = r.cell, g = mk('g', { 'pointer-events': 'none' }, tgt.svg);
+  const X = u => r.x + u * c, Y = w => r.y + (r.rows - w) * c;
+  for (const s of mergeLines(new Map(keys.map(k => [k, 'S'])))) {
+    mk('line', { x1: X(s.x1), y1: Y(s.y1), x2: X(s.x2), y2: Y(s.y2), stroke: '#dc2626', 'stroke-width': Math.max(7, c * 0.22), 'stroke-linecap': 'round', opacity: 0.4 }, g);
+  }
+}
+function clearHint() { msg(''); if (marked) drawTarget(); }
+function drawMine() {
+  const on = $('optMine').checked;
+  $('mineBox').hidden = !on;
+  if (!on) return;
+  const S = cur().S;
+  if (!S.count) { $('mine').innerHTML = '<p class="mine-empty">아직 쌓은 블록이 없어요.</p>'; return; }
+  drawThreeViews($('mine'), S.trimmed(), { hidden: true, fill: true, maxCell: Math.min(cell, 40) });
+}
+function refresh() {
+  const { S, undo } = cur();
+  viewer.setShape(S);
+  $('undo').disabled = !undo.length;
+  $('count').textContent = S.count;
+  if (task === 'free') drawFree(); else drawMine();
+}
+function edit(fn) {
+  const c = cur();
+  c.undo.push(c.S.clone());
+  if (c.undo.length > 100) c.undo.shift();
+  fn(c);
+  if (task === 'quiz') clearHint();
+  refresh();
+}
+
+/* ----- 보기·모드 ----- */
+function setView(v, ms = 550) {
+  view = v;
+  viewer.setView(v, ms);
+  vbtns.forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  if (task === 'free') drawFree();
+}
+function setMode(m) {
+  viewer.mode = m;
+  [...$('mode').children].forEach(b => b.classList.toggle('on', b.dataset.m === m));
+  $('hint').textContent = m === 'add' ? '바닥이나 블록 면을 누르면 쌓여요 · 드래그하면 돌아가요' : '블록을 누르면 빠져요 · 드래그하면 돌아가요';
+}
+function setTask(k) {
+  task = k;
+  const quiz = k === 'quiz';
+  [...$('task').children].forEach(b => b.classList.toggle('on', b.dataset.k === k));
+  $('quizPanel').hidden = !quiz;
+  $('freePanel').hidden = quiz;
+  $('level').hidden = !quiz;
+  $('scoreBox').hidden = !quiz;
+  $('presetBox').hidden = quiz;
+  $('sub').textContent = quiz ? '도면을 보고 똑같이 쌓은 뒤 확인해 보세요.' : '블록을 쌓거나 빼면 도면이 바로 바뀌어요.';
+  if (quiz) drawTarget();
+  refresh();
+}
+
+/* ----- 문제 ----- */
+function makePool() { pool = level === 'easy' ? randomStacks(40) : shuffle(HARD.slice()); idx = 0; }
+function load() {
+  st.quiz = { S: new Shape(N, N, N), undo: [] };
+  counted = false;
+  msg('');
+  setView('iso', 0);
+  if (task === 'quiz') { drawTarget(); refresh(); }
+}
+function setLevel(l) {
+  level = l;
+  [...$('level').children].forEach(b => b.classList.toggle('on', b.dataset.l === l));
+  makePool(); load();
+}
+
+$('check').onclick = () => {
+  const S = cur().S;
+  if (!S.count) { msg('먼저 블록을 쌓아 보세요.', 'bad'); return; }
+  const T = pool[idx], U = S.trimmed();
+  if (marked) drawTarget();
+  const diff = VIEWS.filter(v => viewSig(U, v) !== viewSig(T, v));
+  if (!diff.length) {
+    msg('정답이에요! 🎉', 'ok');
+    if (!counted) { counted = true; solved++; $('solved').textContent = solved; }
+    return;
+  }
+  // 1단계: 전체 크기부터
+  const dims = [['가로', T.W, U.W], ['앞뒤', T.D, U.D], ['높이', T.H, U.H]];
+  if (dims.some(([, a, b]) => a !== b)) {
+    msg('크기가 달라요. ' + dims.map(([n, a, b]) => a === b ? `${n} ${a}칸` : `<span class="r">${n} ${a}칸</span>`).join(', ') + '이 되게 쌓아 보세요.', 'bad');
+    return;
+  }
+  // 2단계: 도면마다 무엇이 다른지 + 목표 도면에 빨간 표시
+  const name = v => `<span style="color:${VIEW[v].color}">${VIEW[v].name}</span>`;
+  const out = VIEWS.map(v => {
+    if (!diff.includes(v)) return `${name(v)} ✓`;
+    const A = computeView(T, v), B = computeView(U, v);
+    const fa = new Set(A.filled.map(String)), fb = new Set(B.filled.map(String));
+    const cells = [...new Set([...fa, ...fb])].filter(k => fa.has(k) !== fb.has(k));
+    if (cells.length) { markCells(v, cells); return `${name(v)} 겉모양이 달라요`; }
+    const bad = [...new Set([...A.lines.keys(), ...B.lines.keys()])].filter(k => A.lines.get(k) !== B.lines.get(k));
+    markLines(v, bad);
+    const solid = bad.some(k => A.lines.get(k) === 'S' || B.lines.get(k) === 'S');
+    return `${name(v)} ${solid ? '실선' : '숨은선'}이 달라요`;
+  });
+  marked = true;
+  msg(out.join('<br>') + '<br><span class="r">빨간 곳</span>을 살펴보세요.', 'bad');
+};
+$('reveal').onclick = () => {
+  counted = true;
+  edit(c => { c.S = placed(pool[idx]); });
+  msg('이렇게 쌓으면 돼요.', 'ok');
+};
+$('next').onclick = () => { idx = (idx + 1) % pool.length; load(); };
+
+viewer.setShape(cur().S);
+viewer.enableBuild((op, p) => edit(c => { if (op === 'add') c.S.add(...p); else c.S.remove(...p); }));
+[...$('mode').children].forEach(b => b.onclick = () => setMode(b.dataset.m));
+[...$('task').children].forEach(b => b.onclick = () => setTask(b.dataset.k));
+[...$('level').children].forEach(b => b.onclick = () => setLevel(b.dataset.l));
+vbtns.forEach(b => b.onclick = () => setView(b.dataset.v));
+viewer.controls.addEventListener('start', () => {
+  if (view === 'free') return;
+  view = 'free';
+  vbtns.forEach(b => b.classList.remove('on'));
+  if (task === 'free') drawFree();
+});
+$('undo').onclick = () => { const c = cur(); if (c.undo.length) { c.S = c.undo.pop(); if (task === 'quiz') clearHint(); refresh(); } };
+$('clear').onclick = () => { if (cur().S.count) edit(c => { c.S = new Shape(N, N, N); }); };
+
+const fits = PRESETS.filter(p => { const s = Shape.fromLayers(p.layers); return s.W <= N && s.D <= N && s.H <= N; });
+$('preset').innerHTML = '<option value="">고르기</option>' + fits.map((p, i) => `<option value="${i}">${p.name}</option>`).join('');
+$('preset').onchange = () => {
+  const i = $('preset').value;
+  if (i === '') return;
+  edit(c => { c.S = placed(Shape.fromLayers(fits[i].layers)); });
+  $('preset').value = '';
+};
+$('optMine').onchange = drawMine;
+$('optHidden').onchange = drawFree;
+$('optColor').onchange = () => { viewer.o.faceColors = $('optColor').checked; refresh(); };
+new ResizeObserver(() => {
+  const w = $('work').clientWidth;
+  if (w === lastW) return;
+  lastW = w;
+  if (task === 'quiz') { drawTarget(); drawMine(); } else drawFree();
+}).observe($('work'));
+
+setMode('add');
+makePool();
+setTask('quiz');
+viewer.setView('iso', 0);
+</script>
+</body>
+</html>

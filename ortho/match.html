@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>도면 보고 입체 찾기 · 정투상도 · 기술 실습실</title>
+<meta name="description" content="정면도, 평면도, 우측면도를 보고 알맞은 입체를 고르는 정투상도 실습. 네 입체를 함께 돌려 보며 비교합니다.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📐</text></svg>">
+<link rel="stylesheet" href="../assets/site.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <div class="scrim"></div>
+  <main class="main">
+    <div class="page-h">
+      <h1>도면 보고 입체 찾기</h1>
+      <p>세 도면에 맞는 입체를 골라 보세요. 하나를 돌리면 넷이 함께 돌아가요.</p>
+    </div>
+    <div class="work">
+      <section class="panel">
+        <div class="panel-h">
+          <b>정투상도<small>제3각법</small></b>
+          <label class="toggle"><input type="checkbox" id="optColor" checked>색 도움</label>
+        </div>
+        <div class="views-wrap" id="views"></div>
+        <div class="row" style="margin-top:6px">
+          <span class="score">맞힌 문제 <b id="solved">0</b></span>
+          <span class="spacer"></span>
+          <button class="btn" id="next">다음 문제 →</button>
+        </div>
+        <div class="msg" id="msg"></div>
+      </section>
+      <section class="panel">
+        <div class="cands" id="cands"></div>
+      </section>
+    </div>
+  </main>
+</div>
+<script src="../assets/nav.js"></script>
+<script type="module">
+import { Shape, PRESETS, Viewer3D, drawThreeViews, variants, distractors, signature, shuffle, fontsReady } from '../assets/ortho.js';
+await fontsReady;
+
+const $ = id => document.getElementById(id);
+const POOL = shuffle(PRESETS.flatMap(p => variants(Shape.fromLayers(p.layers))));
+const MARKS = ['①', '②', '③', '④'];
+const cards = MARKS.map((m, i) => {
+  const c = document.createElement('div');
+  c.className = 'cand';
+  c.innerHTML = `<div class="viewer"></div><button class="btn">${m} 이거예요</button>`;
+  $('cands').appendChild(c);
+  return c;
+});
+const viewers = cards.map(c => new Viewer3D(c.querySelector('.viewer'), { zoom: false }));
+let idx = 0, solved = 0, answer = 0, done = false, tried = false, lastW = 0;
+
+// 하나를 돌리면 넷이 함께
+let syncing = false;
+viewers.forEach(v => v.controls.addEventListener('change', () => {
+  if (syncing) return;
+  syncing = true;
+  const s = v.getSph();
+  viewers.forEach(o => { if (o !== v) { o.applySph(s.theta, s.phi); o.controls.update(); o.requestRender(); } });
+  syncing = false;
+}));
+
+function msg(html, cls = '') { $('msg').className = 'msg ' + cls; $('msg').innerHTML = html; }
+function drawViews() { drawThreeViews($('views'), POOL[idx], { hidden: true, fill: $('optColor').checked }); }
+function load() {
+  const ans = POOL[idx];
+  const cands = [ans, ...distractors(ans, 3)];
+  const used = new Set(cands.map(signature));
+  for (const s of POOL) {
+    if (cands.length >= 4) break;
+    if (s.W === ans.W && s.D === ans.D && s.H === ans.H && !used.has(signature(s))) { used.add(signature(s)); cands.push(s); }
+  }
+  shuffle(cands);
+  answer = cands.indexOf(ans);
+  viewers.forEach((v, i) => { v.setShape(cands[i]); v.setView('iso', 0); });
+  cards.forEach(c => c.classList.remove('right', 'wrong'));
+  done = false; tried = false;
+  drawViews();
+  msg('');
+}
+cards.forEach((c, i) => c.querySelector('button').onclick = () => {
+  if (done) return;
+  if (i === answer) {
+    c.classList.add('right');
+    done = true;
+    if (!tried) { solved++; $('solved').textContent = solved; }
+    msg('정답이에요! 🎉', 'ok');
+  } else {
+    c.classList.remove('wrong'); void c.offsetWidth; c.classList.add('wrong');
+    tried = true;
+    msg('다시 살펴보세요. <b>정면</b> 화살표 쪽이 정면도예요.', 'bad');
+  }
+});
+$('next').onclick = () => { idx = (idx + 1) % POOL.length; load(); };
+$('optColor').onchange = () => { viewers.forEach(v => { v.o.faceColors = $('optColor').checked; v.setShape(v.shape); }); drawViews(); };
+new ResizeObserver(() => { const w = $('views').clientWidth; if (w !== lastW) { lastW = w; drawViews(); } }).observe($('views'));
+load();
+</script>
+</body>
+</html>

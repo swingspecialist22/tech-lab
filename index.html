@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>기술 실습실 · 교과서 옆에 두고 쓰는 기술 수업 화면</title>
+<meta name="description" content="교과서 옆에 펴 두고, 움직이고 돌려 보며 이해하는 기술 수업 보조 화면. 정투상도 원리, 도면 그리기, 입체 찾기, 지진에 견디는 건물, 건물 짓는 순서, 도로 내기, 신재생 에너지 실습.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📐</text></svg>">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <div class="scrim"></div>
+  <main class="main">
+    <div class="hero">
+      <h1>기술 실습실</h1>
+      <p>교과서는 왼쪽, 이 화면은 오른쪽. 움직이고 돌려 보며 이해해요.</p>
+    </div>
+
+    <section class="unit">
+      <div class="unit-h">
+        <span class="unit-ico">📐</span>
+        <div><b>정투상도</b><small>입체를 정면, 위, 오른쪽에서 본 모습으로 나타내기</small></div>
+      </div>
+      <div class="acts">
+        <a class="act" href="ortho/glassbox.html"><span class="num">1</span><b>유리 상자 펼치기</b><small>정투상도가 만들어지는 원리</small></a>
+        <a class="act" href="ortho/compare.html"><span class="num">2</span><b>돌려 보며 비교하기</b><small>입체와 세 도면 맞춰 보기</small></a>
+        <a class="act" href="ortho/build.html"><span class="num">3</span><b>쌓으며 도면 보기<span class="tag">실습</span></b><small>도면을 보고 블록 쌓기</small></a>
+        <a class="act" href="ortho/draw.html"><span class="num">4</span><b>빠진 도면 그리기<span class="tag">실습</span></b><small>두 도면을 보고 나머지 그리기</small></a>
+        <a class="act" href="ortho/drawall.html"><span class="num">5</span><b>세 도면 모두 그리기<span class="tag">실습</span></b><small>입체만 보고 처음부터 그리기</small></a>
+        <a class="act" href="ortho/match.html"><span class="num">6</span><b>도면 보고 입체 찾기<span class="tag">실습</span></b><small>세 도면에 맞는 입체 고르기</small></a>
+      </div>
+    </section>
+
+    <section class="unit" style="margin-top:14px">
+      <div class="unit-h">
+        <span class="unit-ico">🏗️</span>
+        <div><b>건설</b><small>건물과 도로를 튼튼하고 안전하게 만들기</small></div>
+      </div>
+      <div class="acts">
+        <a class="act" href="construct/quake.html"><span class="num">1</span><b>지진에 견디는 건물<span class="tag">실습</span></b><small>건물을 흔들어 보고 무너지지 않게 고치기</small></a>
+        <a class="act" href="construct/order.html"><span class="num">2</span><b>건물 짓는 순서<span class="tag">실습</span></b><small>착공부터 준공까지 차례대로 집 짓기</small></a>
+        <a class="act" href="construct/road.html"><span class="num">3</span><b>산 넘어 도로 내기<span class="tag">실습</span></b><small>깎고 쌓고 터널과 다리로 두 마을 잇기</small></a>
+      </div>
+    </section>
+
+    <section class="unit" style="margin-top:14px">
+      <div class="unit-h">
+        <span class="unit-ico">⚡</span>
+        <div><b>에너지</b><small>신재생 에너지로 마을의 전기 만들기</small></div>
+      </div>
+      <div class="acts">
+        <a class="act" href="energy/town.html"><span class="num">1</span><b>우리 마을 전기 만들기<span class="tag">실습</span></b><small>발전소를 지어 날씨를 버티기</small></a>
+        <a class="act" href="energy/solar.html"><span class="num">2</span><b>태양광 패널 실험<span class="tag">실습</span></b><small>가장 많이 만드는 방향과 각도 찾기</small></a>
+        <a class="act" href="energy/wind.html"><span class="num">3</span><b>풍력 발전기 실험<span class="tag">실습</span></b><small>바람과 날개가 전기를 얼마나 바꿀까</small></a>
+      </div>
+    </section>
+
+    <section class="unit" style="margin-top:14px">
+      <div class="unit-h">
+        <span class="unit-ico">🔌</span>
+        <div><b>아두이노</b><small>회로를 꾸미고 코드로 움직이기</small></div>
+      </div>
+      <div class="acts">
+        <a class="act" href="arduino/lab.html"><span class="num">1</span><b>아두이노 실습<span class="tag">실습</span></b><small>LED, 버튼, 센서, 부저, 서보 모터</small></a>
+        <a class="act" href="arduino/robot.html"><span class="num">2</span><b>라인 트레이서 로봇<span class="tag">실습</span></b><small>센서 달고 전선 이어 만들기, 코드로 선 따라 달리기</small></a>
+        <a class="act" href="arduino/farm.html"><span class="num">3</span><b>스마트팜<span class="tag">실습</span></b><small>물·온도·빛 자동으로 맞추기, 상추 키우기 게임</small></a>
+      </div>
+    </section>
+
+    <section class="unit" style="margin-top:14px">
+      <div class="unit-h">
+        <span class="unit-ico">🍓</span>
+        <div><b>라즈베리파이</b><small>손바닥만 한 컴퓨터로 파이썬과 AI 해 보기</small></div>
+      </div>
+      <div class="acts">
+        <a class="act" href="rpi/intro.html"><span class="num">1</span><b>라즈베리파이 살펴보기</b><small>부품 알아보기, 아두이노와 비교</small></a>
+        <a class="act" href="rpi/lab.html"><span class="num">2</span><b>파이썬으로 부품 제어<span class="tag">실습</span></b><small>GPIO 핀에 LED, 버튼, 부저 잇기</small></a>
+        <a class="act" href="rpi/ai.html"><span class="num">3</span><b>AI 카메라 프로젝트<span class="tag">실습</span></b><small>카메라로 물건을 가르치고 알아보기</small></a>
+        <a class="act" href="rpi/rover.html"><span class="num">4</span><b>AI 자율주행 로봇<span class="tag">실습</span></b><small>아두이노와 USB로 이어 로봇 움직이기</small></a>
+      </div>
+    </section>
+    <p class="soon">다른 단원은 준비 중이에요.</p>
+  </main>
+</div>
+<script src="assets/nav.js"></script>
+</body>
+</html>
