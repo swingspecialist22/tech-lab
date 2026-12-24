@@ -468,6 +468,13 @@ details.why { margin-top: 12px; font-size: 14px; color: var(--sub); }
 details.why summary { cursor: pointer; font-weight: 600; color: var(--ink); }
 details.why p { margin: 6px 0 0; line-height: 1.6; }
 details.why .serial { margin-top: 6px; max-height: 280px; }
+/* 화면 맨 아래에 접어 둔 설명. 한 화면 실습의 높이가 늘지 않게 그만큼 아래 여백에서 뺀다 */
+.main:has(> details.about) { padding-bottom: 6px; }
+details.about { margin-top: 14px; font-size: 13px; line-height: 20px; }
+details.about summary { width: fit-content; color: var(--mute); font-weight: 500; }
+details.about[open] { padding-bottom: 28px; }
+details.about h2 { margin: 14px 0 0; font-size: 14px; font-weight: 600; color: var(--ink); }
+details.about p { max-width: 720px; margin-top: 4px; }
 @container (max-width: 520px) { .clist { grid-template-columns: minmax(0, 1fr); } }
 
 /* ---------- 라즈베리파이 살펴보기 ---------- */

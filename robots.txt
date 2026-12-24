@@ -1,0 +1,5 @@
+# 기술 실습실 (기술실.kr): 모든 검색 로봇과 AI 답변 서비스에 허용
+User-agent: *
+Allow: /
+
+Sitemap: https://xn--ok0b319a2qa.kr/sitemap.xml

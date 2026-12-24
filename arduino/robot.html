@@ -3,8 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>라인 트레이서 로봇 · 아두이노 · 기술 실습실</title>
+<!-- 검색 -->
+<title>라인 트레이서 로봇 · 아두이노 코딩 시뮬레이터 · 기술 실습실</title>
 <meta name="description" content="바닥 센서를 달고 아두이노와 모터 드라이버에 전선을 이어 라인 트레이서 로봇을 만든 뒤, 검은 선을 따라 달리는 아두이노 코드를 짜 보는 실습입니다.">
+<link rel="canonical" href="https://xn--ok0b319a2qa.kr/arduino/robot.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="기술 실습실">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="라인 트레이서 로봇 · 기술 실습실">
+<meta property="og:description" content="바닥 센서를 달고 아두이노와 모터 드라이버에 전선을 이어 라인 트레이서 로봇을 만든 뒤, 검은 선을 따라 달리는 아두이노 코드를 짜 보는 실습입니다.">
+<meta property="og:url" content="https://xn--ok0b319a2qa.kr/arduino/robot.html">
+<meta property="og:image" content="https://xn--ok0b319a2qa.kr/assets/og/robot.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://xn--ok0b319a2qa.kr/#site","name":"기술 실습실","alternateName":["기술실","기술실.kr"],"url":"https://xn--ok0b319a2qa.kr/","inLanguage":"ko"},{"@type":"LearningResource","@id":"https://xn--ok0b319a2qa.kr/arduino/robot.html#work","name":"라인 트레이서 로봇","description":"바닥 센서를 달고 아두이노와 모터 드라이버에 전선을 이어 라인 트레이서 로봇을 만든 뒤, 검은 선을 따라 달리는 아두이노 코드를 짜 보는 실습입니다.","url":"https://xn--ok0b319a2qa.kr/arduino/robot.html","image":"https://xn--ok0b319a2qa.kr/assets/og/robot.jpg","inLanguage":"ko","learningResourceType":"가상 실습","educationalLevel":"중학교","teaches":"라인 트레이서, 적외선 센서, 모터 드라이버","isAccessibleForFree":true,"isPartOf":{"@id":"https://xn--ok0b319a2qa.kr/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"기술 실습실","item":"https://xn--ok0b319a2qa.kr/"},{"@type":"ListItem","position":2,"name":"라인 트레이서 로봇"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"라인 트레이서가 뭐예요?","acceptedAnswer":{"@type":"Answer","text":"바닥에 그은 선을 센서로 읽으며 따라 달리는 로봇이에요."}},{"@type":"Question","name":"센서는 검은 선을 어떻게 알아봐요?","acceptedAnswer":{"@type":"Answer","text":"바닥에 빛을 쏘고 되돌아오는 빛을 읽어요. 흰 바닥은 빛을 많이 돌려보내고 검은 선은 빛을 흡수해서 둘을 구별할 수 있어요."}},{"@type":"Question","name":"어떤 순서로 해요?","acceptedAnswer":{"@type":"Answer","text":"센서를 달고, 전선을 잇고, 시험 주행을 해요. 그다음 코드를 짜서 정지선에서 멈추고 구불구불한 길을 달리는 미션에 도전해요."}}]}]}</script>
+<!-- /검색 -->
 <link rel="icon" type="image/svg+xml" href="../assets/icon.svg">
 <link rel="stylesheet" href="../assets/site.css">
 </head>
@@ -135,6 +150,15 @@
         <div class="msg" id="msg"></div>
       </section>
     </div>
+    <details class="why about">
+      <summary>라인 트레이서가 뭐예요?</summary>
+      <h2>라인 트레이서가 뭐예요?</h2>
+      <p>바닥에 그은 선을 센서로 읽으며 따라 달리는 로봇이에요.</p>
+      <h2>센서는 검은 선을 어떻게 알아봐요?</h2>
+      <p>바닥에 빛을 쏘고 되돌아오는 빛을 읽어요. 흰 바닥은 빛을 많이 돌려보내고 검은 선은 빛을 흡수해서 둘을 구별할 수 있어요.</p>
+      <h2>어떤 순서로 해요?</h2>
+      <p>센서를 달고, 전선을 잇고, 시험 주행을 해요. 그다음 코드를 짜서 정지선에서 멈추고 구불구불한 길을 달리는 미션에 도전해요.</p>
+    </details>
   </main>
 </div>
 <script src="../assets/nav.js"></script>
