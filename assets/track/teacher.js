@@ -1,7 +1,7 @@
 /* 기술 실습실 · 선생님 화면: 반 만들기, 수업 코드 보여 주기, 번호별 완수 현황 */
 import { ACTS, UNITS } from './acts.js';
 import { on, practice } from './send.js';
-import { loadQr, qrSvg } from './qr.js';
+import { loadQr, qrSvg, nice } from './qr.js';
 
 const $ = id => document.getElementById(id), body = $('body');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -57,7 +57,7 @@ function table() {
 /* ---------- QR 띄우기 (교실 화면용) ---------- */
 function big() {
   const c = list.find(x => x.code === cur); if (!c) return; const d = document.createElement('dialog'); d.className = 'tk-big';
-  d.innerHTML = `<div class="q"><p>QR을 만드는 중…</p></div><div><h2>${esc(c.name)}</h2><small>수업 코드</small><b>${cur.slice(0, 3)} ${cur.slice(3)}</b><p>${esc(link(cur).replace(/^https?:\/\//, '').replace(/\?c=.*/, ''))}</p><button class="btn">닫기</button></div>`;
+  d.innerHTML = `<div class="q"><p>QR을 만드는 중…</p></div><div><h2>${esc(c.name)}</h2><small>수업 코드</small><b>${cur.slice(0, 3)} ${cur.slice(3)}</b><p>${esc(nice(link(cur)).replace(/\?c=.*/, ''))}</p><button class="btn">닫기</button></div>`;
   document.body.append(d); d.addEventListener('close', () => d.remove()); d.addEventListener('click', e => { if (e.target === d || e.target.closest('.btn')) d.close(); }); d.showModal();
   const q = d.querySelector('.q'), url = link(cur);
   loadQr().then(() => { q.innerHTML = `${qrSvg(url)}<p>카메라로 찍고 번호만 넣으면 돼요</p>`; }, () => { q.innerHTML = '<p>QR을 만들지 못했어요.<br>학생 로그인에서 코드를 넣어도 돼요.</p>'; });
