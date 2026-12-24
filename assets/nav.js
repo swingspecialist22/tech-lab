@@ -2,9 +2,9 @@
    단원은 모두 접혀 있고, 실습 화면에서는 그 실습이 든 단원만 펼쳐집니다(한 번에 하나).
    새 활동은 해당 단원의 groups 안에 한 줄, 새 단원은 UNITS에 한 덩어리를 추가하면 됩니다. */
 (function () {
-  var HOME = { href: 'index.html', label: '처음 화면', icon: '🏠' };
+  var HOME = { href: 'index.html', label: '처음 화면', icon: 'home' };
   var UNITS = [
-    { name: '정투상도', icon: '📐', groups: [
+    { name: '정투상도', icon: 'cube', groups: [
       { name: '살펴보기', items: [
         { href: 'ortho/glassbox.html', label: '유리 상자 펼치기' },
         { href: 'ortho/compare.html', label: '돌려 보며 비교하기' }
@@ -16,28 +16,28 @@
         { href: 'ortho/match.html', label: '도면 보고 입체 찾기' }
       ] }
     ] },
-    { name: '건설', icon: '🏗️', groups: [
+    { name: '건설', icon: 'build', groups: [
       { name: '실습', items: [
         { href: 'construct/quake.html', label: '지진에 견디는 건물' },
         { href: 'construct/order.html', label: '건물 짓는 순서' },
         { href: 'construct/road.html', label: '산 넘어 도로 내기' }
       ] }
     ] },
-    { name: '에너지', icon: '⚡', groups: [
+    { name: '에너지', icon: 'bolt', groups: [
       { name: '실습', items: [
         { href: 'energy/town.html', label: '우리 마을 전기 만들기' },
         { href: 'energy/solar.html', label: '태양광 패널 실험' },
         { href: 'energy/wind.html', label: '풍력 발전기 실험' }
       ] }
     ] },
-    { name: '아두이노', icon: '🔌', groups: [
+    { name: '아두이노', icon: 'plug', groups: [
       { name: '실습', items: [
         { href: 'arduino/lab.html', label: '아두이노 실습' },
         { href: 'arduino/robot.html', label: '라인 트레이서 로봇' },
         { href: 'arduino/farm.html', label: '스마트팜' }
       ] }
     ] },
-    { name: '라즈베리파이', icon: '🍓', groups: [
+    { name: '라즈베리파이', icon: 'cpu', groups: [
       { name: '살펴보기', items: [
         { href: 'rpi/intro.html', label: '라즈베리파이 살펴보기' }
       ] },
@@ -49,11 +49,22 @@
     ] }
   ];
 
-  var LOGO = '<svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true">' +
-    '<path d="M16 3 28 10 16 17 4 10z" fill="#f7d6aa"/>' +
-    '<path d="M16 17v12L4 22V10z" fill="#bcd0f7"/>' +
-    '<path d="M16 17 28 10v12L16 29z" fill="#b0e0ca"/>' +
-    '<path d="M16 3 28 10v12L16 29 4 22V10zM4 10l12 7 12-7M16 17v12" fill="none" stroke="#1d2433" stroke-width="1.7" stroke-linejoin="round"/></svg>';
+  // 얇은 선 아이콘
+  var PATHS = {
+    home: 'M4 11 12 4l8 7v9h-5v-6H9v6H4z',
+    cube: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9',
+    build: 'M5 21V5l8-2v18M13 9h6v12M3 21h18M8 8.5h2M8 12.5h2M8 16.5h2M16 13v.01M16 17v.01',
+    bolt: 'M13 3 5 13.5h6L10 21l9-10.5h-6.5z',
+    plug: 'M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4',
+    cpu: 'M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4',
+    side: 'M6 5h12a2.5 2.5 0 0 1 2.5 2.5v9A2.5 2.5 0 0 1 18 19H6a2.5 2.5 0 0 1-2.5-2.5v-9A2.5 2.5 0 0 1 6 5zM7.5 9v6',
+    back: 'M14.5 5.5 8 12l6.5 6.5',
+    next: 'M9.5 5.5 16 12l-6.5 6.5',
+    share: 'M12 15V4M7.5 8 12 3.5 16.5 8M4.5 13.5V18A2 2 0 0 0 6.5 20h11a2 2 0 0 0 2-2v-4.5'
+  };
+  function ico(k) {
+    return '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + PATHS[k] + '"/></svg>';
+  }
 
   var me = document.currentScript;
   var root = new URL('../', me.src);
@@ -72,26 +83,26 @@
       '<span>' + m.label + '</span></a>' };
   }
 
-  var curSec = '';
-  var home = link(HOME, '<span class="ico">' + HOME.icon + '</span>');
+  var list = [HOME], at = 0, curUnit = '';
+  var home = link(HOME, ico(HOME.icon));
   var units = UNITS.map(function (u) {
     var n = 0, body = '', has = false, count = 0;
     u.groups.forEach(function (g) {
       body += '<div class="nav-sub">' + g.name + '</div>';
       g.items.forEach(function (m) {
         var l = link(m, '<span class="num">' + (++n) + '</span>');
-        if (l.on) has = true;
+        list.push(m); if (l.on) { has = true; at = list.length - 1; }
         body += l.html; count++;
       });
     });
-    if (has) curSec = u.icon + ' ' + u.name;
+    if (has) curUnit = u.name;
     return { u: u, body: body, has: has, count: count };
   });
 
-  var html = '<a class="brand" href="' + new URL('index.html', root).href + '">' + LOGO + '<span>기술 실습실</span></a><nav class="nav">' + home.html;
+  var html = '<a class="brand" href="' + new URL('index.html', root).href + '"><img src="' + new URL('assets/icon.svg', root).href + '" width="26" height="26" alt=""><span>기술 실습실</span></a><nav class="nav">' + home.html;
   units.forEach(function (x) {
     html += '<details class="nu' + (x.has ? ' has-on' : '') + '" data-unit="' + x.u.name + '"' + (x.has ? ' open' : '') + '>' +
-      '<summary><span class="ico">' + x.u.icon + '</span><span class="nu-name">' + x.u.name + '</span>' +
+      '<summary>' + ico(x.u.icon) + '<span class="nu-name">' + x.u.name + '</span>' +
       '<span class="cnt">' + x.count + '</span><span class="chev" aria-hidden="true"></span></summary>' +
       '<div class="nu-body">' + x.body + '</div></details>';
   });
@@ -107,17 +118,29 @@
     });
   });
 
+  // 위쪽 줄: 목록 접기, 앞뒤 실습으로 가기, 지금 화면 이름, 주소 나누기
   var app = document.querySelector('.app');
-  var main = document.querySelector('.main');
-  var bar = document.createElement('div');
+  if (!curUnit && !home.on) at = -1;
+  function step(m, k, word) {
+    if (!m) return '<span class="ib" aria-disabled="true">' + ico(k) + '</span>';
+    return '<a class="ib step" href="' + new URL(m.href, root).href + '" title="' + word + ': ' + m.label + '" aria-label="' + word + ': ' + m.label + '">' + ico(k) + '</a>';
+  }
+  var h1 = document.querySelector('.page-h h1'), name = at < 0 ? (h1 ? h1.textContent : document.title) : list[at].label;
+  var bar = document.createElement('header');
   bar.className = 'topline';
-  bar.innerHTML = '<button class="side-toggle" type="button" aria-label="목록 열기·닫기">☰</button>' +
-    (curSec ? '<span class="crumb">' + curSec + '</span>' : '');
-  main.insertBefore(bar, main.firstChild);
+  bar.innerHTML = '<button class="ib side-toggle" type="button" title="목록 접기·펴기" aria-label="목록 접기·펴기">' + ico('side') + '</button>' +
+    step(at < 0 ? HOME : list[at - 1], 'back', '이전') + step(at < 0 ? null : list[at + 1], 'next', '다음') +
+    '<div class="crumb">' + (curUnit ? '<span>' + curUnit + '</span><i>/</i>' : '') + name + '</div>' +
+    (at < 0 ? '' : '<button class="ib share" type="button" title="이 화면 주소 나누기" aria-label="이 화면 주소 나누기">' + ico('share') + '</button>');
+  document.body.insertBefore(bar, document.body.firstChild);
+  Array.prototype.forEach.call(document.querySelectorAll('[data-ico]'), function (e) { e.innerHTML = ico(e.getAttribute('data-ico')); });
+  if (at >= 0) bar.querySelector('.share').addEventListener('click', function () {
+    import(new URL('assets/track/qr.js', root).href).then(function (m) { m.share(at ? name : '기술 실습실', location.origin + location.pathname); }).catch(function () {});
+  });
 
   var narrow = window.matchMedia('(max-width: 900px)');
   try { if (!narrow.matches && localStorage.getItem('tl-side') === 'hidden') app.classList.add('side-hidden'); } catch (e) {}
-  bar.querySelector('button').addEventListener('click', function () {
+  bar.querySelector('.side-toggle').addEventListener('click', function () {
     if (narrow.matches) { app.classList.toggle('side-open'); return; }
     app.classList.toggle('side-hidden');
     try { localStorage.setItem('tl-side', app.classList.contains('side-hidden') ? 'hidden' : ''); } catch (e) {}

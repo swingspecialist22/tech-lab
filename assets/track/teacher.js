@@ -1,6 +1,7 @@
 /* 기술 실습실 · 선생님 화면: 반 만들기, 수업 코드 보여 주기, 번호별 완수 현황 */
 import { ACTS, UNITS } from './acts.js';
 import { on, practice } from './send.js';
+import { loadQr, qrSvg } from './qr.js';
 
 const $ = id => document.getElementById(id), body = $('body');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -54,9 +55,6 @@ function table() {
 }
 
 /* ---------- QR 띄우기 (교실 화면용) ---------- */
-let qrLib = null;
-const loadQr = () => qrLib || (qrLib = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js'; s.onload = ok; s.onerror = () => { qrLib = null; no(); }; document.head.append(s); }));
-function qrSvg(text) { const q = window.qrcode(0, 'M'); q.addData(text); q.make(); const n = q.getModuleCount(); let d = ''; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x + 4} ${y + 4}h1v1h-1z`; return `<svg viewBox="0 0 ${n + 8} ${n + 8}" role="img" aria-label="들어가는 QR 코드" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#1d2433"/></svg>`; }
 function big() {
   const c = list.find(x => x.code === cur); if (!c) return; const d = document.createElement('dialog'); d.className = 'tk-big';
   d.innerHTML = `<div class="q"><p>QR을 만드는 중…</p></div><div><h2>${esc(c.name)}</h2><small>수업 코드</small><b>${cur.slice(0, 3)} ${cur.slice(3)}</b><p>${esc(link(cur).replace(/^https?:\/\//, '').replace(/\?c=.*/, ''))}</p><button class="btn">닫기</button></div>`;
