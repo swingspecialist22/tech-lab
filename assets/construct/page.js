@@ -14,7 +14,7 @@ export function makeStore(prefix) {
 }
 
 /* o: { prefix, missions: [{ key, name, text, learn: [글], flex }], enter(key), reset(key), draw(dt), H/W 비율 aspect, minH }
-   flex 미션: 캔버스 높이를 남는 자리에 맞춘다(아래에 표가 함께 있을 때) */
+   single(폭): 한 줄로 쌓일 때의 비율(선택). after(): 자리를 맞춘 뒤 부르는 일(선택). flex 미션: 캔버스 높이를 남는 자리에 맞춘다(아래에 표가 함께 있을 때) */
 export function makePage(o) {
   const store = makeStore(o.prefix), solved = track.joined() ? track.solvedOf(o.prefix) : store.get('solved', {}), learned = {};
   const cv = $('field'), work = $('work'), left = work.children[0], side = work.children[1];
@@ -50,7 +50,7 @@ export function makePage(o) {
   function fit() {
     work.style.gridTemplateColumns = ''; $('recWrap').style.maxHeight = '';
     const A = o.aspect, flex = M().flex;
-    if (!two()) { cv.style.height = Math.round(cv.clientWidth * (flex ? Math.min(A, .5) : A)) + 'px'; size(); return; }
+    if (!two()) { cv.style.height = Math.round(cv.clientWidth * (o.single ? o.single(cv.clientWidth) : flex ? Math.min(A, .5) : A)) + 'px'; size(); if (o.after) o.after(); return; }
     const gap = parseFloat(getComputedStyle(work).columnGap) || 0, total = work.clientWidth - gap;
     const maxW = total - Math.min(430, Math.max(345, total * .42));
     for (let i = 0; i < 2; i++) {
@@ -64,6 +64,7 @@ export function makePage(o) {
   }
   function fitRec() { // 배운 내용 카드까지 들어오게, 넘치면 기록표 안에서만 스크롤
     const r = $('recWrap'); r.style.maxHeight = '';
+    if (o.after) o.after();
     if (r.hidden || !two() || !r.querySelector('tr')) return;
     const over = side.getBoundingClientRect().bottom + scrollY - (innerHeight - 18);
     if (over > 0) { const h = r.querySelector('tr').offsetHeight; r.style.maxHeight = Math.max(3, Math.floor((r.clientHeight - over) / h)) * h + 'px'; }

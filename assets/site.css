@@ -848,3 +848,94 @@ table.tk { width: 100%; border-collapse: separate; border-spacing: 0; font-size:
 .tk-big b { display: block; font-size: clamp(56px, 9vw, 104px); line-height: 1.1; letter-spacing: .03em; font-variant-numeric: tabular-nums; white-space: nowrap; } .tk-big p { margin: 12px 0 22px; color: var(--sub); font-size: 20px; font-weight: 600; overflow-wrap: anywhere; }
 @container (min-width: 760px) { .tk-wrap { overflow: visible; } .tk thead { position: sticky; top: var(--bar); z-index: 1; background: #fff; box-shadow: 0 1px 0 var(--line); } }
 .share-dlg h2 { margin-bottom: 8px; } .share-dlg .q { display: grid; place-items: center; min-height: 220px; } .share-dlg .q svg { display: block; width: min(260px, 70vw); } .share-dlg .note { text-align: center; overflow-wrap: anywhere; }
+
+/* ---------- 수송 › 드론 띄우기 ---------- */
+.work.drone .trk { background: linear-gradient(#9fcbef, #dcebf7 62%); touch-action: pan-y; cursor: grab; }
+.work.drone.fly .trk { cursor: default; }
+.work.drone.fly .dr-key { display: none; }
+.dr-key { display: flex; align-items: center; gap: 5px; padding: 4px 11px; border-radius: 99px; background: rgba(255, 255, 255, .88); color: var(--sub); font-size: 12.5px; font-weight: 600; }
+.dr-key i { width: 10px; height: 10px; border-radius: 50%; }
+.dr-key i.ccw { margin-left: 7px; }
+.dr-key i.cw, .dr-mini i.cw { background: #2f6fdf; }
+.dr-key i.ccw, .dr-mini i.ccw { background: #e07a10; }
+.qk-top .chip.hot { background: var(--bad); border-color: var(--bad); color: #fff; }
+.dr-pad { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 58px minmax(0, 1fr); gap: 8px; margin-top: 10px; }
+.dr-pad .mid { grid-column: 2; grid-row: 1 / 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--sub); font-size: 13px; }
+.dr-pad .mid::before { content: ''; border: 8px solid transparent; border-top: 0; border-bottom: 11px solid var(--accent); }
+.dr-pad .mid i { width: 26px; height: 40px; border-radius: 11px; background: #3c4149; }
+.dr-p { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 3px 9px; min-height: 50px; padding: 7px 12px; border: 1.5px solid #dedbd1; border-radius: 12px; background: #fff; color: var(--ink); font: inherit; font-size: 14.5px; text-align: left; }
+.dr-p .t { grid-row: 1 / 3; width: 28px; height: 28px; }
+.dr-p .t svg { display: block; width: 100%; height: 100%; }
+.dr-p > b { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.dr-p > b:last-child { grid-row: 1 / 3; }
+.dr-p.cw .t { color: #2f6fdf; }
+.dr-p.ccw .t { color: #e07a10; }
+.dr-p.ccw .t svg { transform: scaleX(-1); }
+.dr-p .bar { display: block; height: 7px; border-radius: 9px; background: #efede7; overflow: hidden; }
+.dr-p .bar i { display: block; height: 100%; border-radius: 9px; background: #16a34a; }
+button.dr-p { cursor: pointer; }
+button.dr-p:disabled { cursor: default; opacity: .75; }
+button.dr-p:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+@media (hover: hover) { button.dr-p:not(:disabled):hover { border-color: var(--accent); } }
+.dr-pad.live .dr-p { min-height: 44px; padding: 5px 12px; border-width: 1px; font-size: 13.5px; }
+.dr-pad.live .t { width: 22px; height: 22px; }
+.dr-pad.live .bar i { transition: width .1s linear; }
+.dr-goals { display: flex; flex-wrap: wrap; gap: 6px; }
+.dr-goals .chip { padding: 6px 12px; }
+.work.drone .qk-desc { margin: 0; min-height: 0; }
+.dr-goals + .qk-desc { margin-top: 8px !important; }
+.work.drone .lb.w { width: 48px; }
+.qk-line b.n { min-width: 42px; }
+.dr-chart { position: relative; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 5px; height: 142px; margin-top: 10px; padding-top: 20px; }
+.dr-chart small { position: absolute; left: 0; top: 0; color: var(--mute); font-size: 12px; }
+.dr-chart div { display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; min-height: 0; text-align: center; font-size: 12px; font-variant-numeric: tabular-nums; }
+.dr-chart i { flex: none; height: calc(var(--v) * (100% - 39px)); border-radius: 5px 5px 2px 2px; background: #a9b8d8; }
+.dr-chart .max i { background: var(--accent); }
+.dr-chart .max span { color: var(--accent); font-weight: 700; }
+.dr-chart b { flex: none; margin-top: 3px; padding: 1px 0; border-radius: 6px; background: #f6f5f1; color: var(--sub); font-weight: 600; }
+.dr-chart .now b { background: var(--ink); color: #fff; }
+.dr-mini { display: inline-grid; grid-template-columns: 9px 9px; gap: 2px; margin-right: 8px; vertical-align: -5px; }
+.dr-mini i { width: 9px; height: 9px; border-radius: 50%; }
+.dr-keys { display: none; margin: 8px 0 0; color: var(--mute); font-size: 12.5px; }
+@media (hover: hover) and (pointer: fine) { .dr-keys { display: block; } }
+.dr-keys kbd { display: inline-block; min-width: 20px; padding: 0 5px; margin-right: 2px; border: 1px solid #d5d2c8; border-bottom-width: 2px; border-radius: 5px; background: #fff; color: var(--sub); font: 600 11.5px/18px inherit; font-family: inherit; text-align: center; }
+.dr-stick { display: none; position: absolute; bottom: 12px; width: 118px; height: 118px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .85); background: rgba(31, 30, 29, .3); touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; }
+.work.drone.fly .dr-stick { display: block; }
+.dr-stick.l { left: 14px; }
+.dr-stick.r { right: 14px; }
+.dr-stick i { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, .3); pointer-events: none; }
+.dr-stick.on i { background: #ffe3d3; }
+.dr-stick u { position: absolute; color: #fff; font-size: 12px; font-weight: 700; line-height: 14px; text-decoration: none; text-shadow: 0 1px 2px rgba(0, 0, 0, .5); pointer-events: none; }
+.dr-stick u:nth-child(1) { top: 5px; left: 0; right: 0; text-align: center; }
+.dr-stick u:nth-child(2) { bottom: 5px; left: 0; right: 0; text-align: center; }
+.dr-stick u:nth-child(3) { left: 7px; top: 50%; margin-top: -7px; }
+.dr-stick u:nth-child(4) { right: 7px; top: 50%; margin-top: -7px; }
+.work.drone.fly .goal-msg { top: 8px; bottom: auto; }
+@container (max-width: 520px) { .dr-stick { width: 96px; height: 96px; bottom: 8px; } .dr-stick.l { left: 8px; } .dr-stick.r { right: 8px; } .dr-stick i { width: 38px; height: 38px; margin: -19px 0 0 -19px; } .dr-key { font-size: 11.5px; padding: 3px 9px; } }
+@media (max-height: 700px) { .dr-p { min-height: 42px; } .dr-chart { height: 116px; } }
+@container (max-width: 800px) { .dr-pad { grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr); gap: 7px; } .dr-p { padding: 6px 10px; gap: 3px 8px; } .dr-p > b { white-space: normal; word-break: keep-all; line-height: 1.25; } }
+@container (max-width: 520px) { .dr-pad.live { display: none; } }
+
+/* ---------- 수송 › 드론 코딩 ---------- */
+.work.dcode .qk-top .chip { pointer-events: none; }
+.dc-v { display: flex; gap: 6px; }
+.work.dcode .dc-v .chip { pointer-events: auto; cursor: pointer; }
+.work.dcode .run-row { margin-top: 10px; }
+.work.dcode .editor { height: 260px; margin-top: 8px; }
+.work.dcode.running .editor { border-color: #16a34a; }
+.work.dcode .editor textarea { padding-bottom: 14px; }
+.work.dcode .goal-msg.bad { background: #fef2f2; border-color: #f3c1c1; color: var(--bad); }
+.ed-now { position: absolute; left: 0; right: 0; height: 21px; background: rgba(255, 255, 255, .09); pointer-events: none; }
+.ed-now.run { background: rgba(34, 197, 94, .3); box-shadow: inset 3px 0 #22c55e; }
+.dc-pal { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+.dc-pal button, .dc-tool button { padding: 6px 10px; border: 1px solid #dedbd1; border-radius: 8px; background: #fff; color: var(--ink); font: inherit; font-size: 13.5px; font-weight: 600; line-height: 1.3; white-space: nowrap; cursor: pointer; touch-action: manipulation; }
+.dc-pal button.ctl { border-color: #e6c3b3; background: var(--accent-soft); color: var(--accent); }
+.dc-pal button:disabled, .dc-tool button:disabled { opacity: .45; cursor: default; }
+@media (hover: hover) { .dc-pal button:not(:disabled):hover, .dc-tool button:not(:disabled):hover { border-color: var(--accent); } }
+.dc-pal button:focus-visible, .dc-tool button:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+.dc-tool { display: flex; align-items: center; gap: 5px; margin-top: 6px; }
+.dc-tool b { flex: 1; min-width: 0; color: var(--sub); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.dc-tool button { padding: 5px 9px; font-size: 13px; }
+.work.dcode .serial { height: auto; max-height: 64px; padding: 6px 10px; }
+.work.dcode .err { margin-top: 6px; font-size: 13.5px; }
+@container (max-width: 800px) { .dc-pal button { padding: 6px 8px; font-size: 13px; } .dc-tool { gap: 4px; } .dc-tool button { padding: 5px 7px; font-size: 12.5px; } .dc-tool b { font-size: 12.5px; } .work.dcode .dc-v .chip { padding: 4px 9px; } }

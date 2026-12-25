@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- 검색 -->
+<title>드론 띄우기 · 프로펠러 원리와 비행 시뮬레이션 · 기술 실습실</title>
+<meta name="description" content="프로펠러 네 개의 방향과 세기를 정해 드론을 띄우고, 배터리와 무게의 관계를 알아본 뒤, 조종기로 상자를 배달하는 3D 가상 실습입니다.">
+<link rel="canonical" href="https://xn--ok0b319a2qa.kr/transport/drone.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="기술 실습실">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="드론 띄우기 · 기술 실습실">
+<meta property="og:description" content="프로펠러 네 개의 방향과 세기를 정해 드론을 띄우고, 배터리와 무게의 관계를 알아본 뒤, 조종기로 상자를 배달하는 3D 가상 실습입니다.">
+<meta property="og:url" content="https://xn--ok0b319a2qa.kr/transport/drone.html">
+<meta property="og:image" content="https://xn--ok0b319a2qa.kr/assets/og/drone.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://xn--ok0b319a2qa.kr/#site","name":"기술 실습실","alternateName":["기술실","기술실.kr"],"url":"https://xn--ok0b319a2qa.kr/","inLanguage":"ko"},{"@type":"LearningResource","@id":"https://xn--ok0b319a2qa.kr/transport/drone.html#work","name":"드론 띄우기","description":"프로펠러 네 개의 방향과 세기를 정해 드론을 띄우고, 배터리와 무게의 관계를 알아본 뒤, 조종기로 상자를 배달하는 3D 가상 실습입니다.","url":"https://xn--ok0b319a2qa.kr/transport/drone.html","image":"https://xn--ok0b319a2qa.kr/assets/og/drone.jpg","inLanguage":"ko","learningResourceType":"가상 실습","educationalLevel":"중학교","teaches":"드론, 프로펠러, 작용과 반작용, 양력, 배터리와 무게, 드론 조종","isAccessibleForFree":true,"isPartOf":{"@id":"https://xn--ok0b319a2qa.kr/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"기술 실습실","item":"https://xn--ok0b319a2qa.kr/"},{"@type":"ListItem","position":2,"name":"드론 띄우기"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"드론은 어떻게 떠요?","acceptedAnswer":{"@type":"Answer","text":"프로펠러가 돌면서 공기를 아래로 밀어내요. 그만큼 드론은 위로 밀어 올리는 힘을 받아서 떠요."}},{"@type":"Question","name":"드론은 방향을 어떻게 바꿔요?","acceptedAnswer":{"@type":"Answer","text":"프로펠러 네 개의 세기를 서로 다르게 해서 몸통을 기울이거나 돌려요. 어느 것을 세게 해야 하는지는 실습에서 직접 찾아보세요."}},{"@type":"Question","name":"드론이 없어도 조종을 연습할 수 있어요?","acceptedAnswer":{"@type":"Answer","text":"네. 화면의 두 스틱이나 키보드로 드론을 조종해요. 부딪혀도 다시 날면 되니, 진짜 드론을 날리기 전에 연습하기 좋아요."}}]}]}</script>
+<!-- /검색 -->
+<link rel="icon" type="image/svg+xml" href="../assets/icon.svg">
+<link rel="stylesheet" href="../assets/site.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <div class="scrim"></div>
+  <main class="main">
+    <div class="lab-head">
+      <div class="page-h">
+        <h1>드론 띄우기</h1>
+        <p>프로펠러 네 개를 다루어 드론을 띄우고, 상자를 배달해 보세요.</p>
+      </div>
+      <div class="seg wrap" id="mis"></div>
+    </div>
+    <div class="work quake drone" id="work">
+      <section class="panel">
+        <div class="ckt-box">
+          <canvas class="trk" id="field" aria-label="공중에 떠 있는 드론"></canvas>
+          <div class="qk-top"><span class="chip" id="phase"></span><span class="dr-key"><i class="cw"></i>시계 방향<i class="ccw"></i>반시계 방향</span></div>
+          <div class="dr-stick l" id="stL" aria-hidden="true"><u>위</u><u>아래</u><u>↺</u><u>↻</u><i></i></div>
+          <div class="dr-stick r" id="stR" aria-hidden="true"><u>앞</u><u>뒤</u><u>←</u><u>→</u><i></i></div>
+          <div class="goal-msg off" id="goal" role="status" title="눌러서 닫기"></div>
+        </div>
+        <div class="rdash four" id="dash"></div>
+      </section>
+
+      <div class="qk-side">
+      <section class="panel">
+        <p class="mission" id="mission"></p>
+        <div id="ctl"></div>
+        <div class="dr-pad" id="pad"></div>
+        <div class="row run-row">
+          <button class="btn primary" id="run">▶ 띄우기</button>
+          <button class="btn" id="stop" disabled>■ 멈춤</button>
+          <span class="spacer"></span>
+          <button class="btn sm" id="reset">처음으로</button>
+        </div>
+        <div class="rec-wrap" id="recWrap"><table class="rec" id="rec"></table></div>
+        <div class="row ans" id="ans"></div>
+      </section>
+      <section class="panel qk-learn" id="learn" aria-live="polite"></section>
+      </div>
+    </div>
+    <section class="panel qk-why">
+      <details class="why">
+        <summary>진짜 드론과 같은가요?</summary>
+        <p>프로펠러의 힘과 반작용, 무게를 넣어 계산한 모형이에요. 진짜 드론은 작은 컴퓨터가 1초에 수백 번씩 기울기를 재고 네 프로펠러의 세기를 고쳐서 균형을 잡아요. 여기서도 기울기는 컴퓨터가 잡아 주고, 여러분은 방향과 세기를 정해요.</p>
+        <p>배터리 실험은 가만히 떠 있을 때를 빨리 돌려 보여 준 거예요. 바람이 불거나 빨리 날면 시간이 달라져요.</p>
+      </details>
+      <details class="why">
+        <summary>진짜 드론을 날릴 때 지킬 것은?</summary>
+        <p>해가 진 뒤에는 날리지 않고, 눈에 보이는 곳에서 150 m보다 낮게 날려요. 사람이 많이 모인 곳 위로 날리거나 물건을 떨어뜨리면 안 돼요. 공항 근처처럼 허가를 받아야 하는 곳도 있으니 날리기 전에 확인해요.</p>
+        <p>무게가 250 g을 넘는 드론은 온라인 교육이나 자격이 필요해요.</p>
+      </details>
+    </section>
+    <details class="why about">
+      <summary>드론, 더 알아보기</summary>
+      <h2>드론은 어떻게 떠요?</h2>
+      <p>프로펠러가 돌면서 공기를 아래로 밀어내요. 그만큼 드론은 위로 밀어 올리는 힘을 받아서 떠요.</p>
+      <h2>드론은 방향을 어떻게 바꿔요?</h2>
+      <p>프로펠러 네 개의 세기를 서로 다르게 해서 몸통을 기울이거나 돌려요. 어느 것을 세게 해야 하는지는 실습에서 직접 찾아보세요.</p>
+      <h2>드론이 없어도 조종을 연습할 수 있어요?</h2>
+      <p>네. 화면의 두 스틱이나 키보드로 드론을 조종해요. 부딪혀도 다시 날면 되니, 진짜 드론을 날리기 전에 연습하기 좋아요.</p>
+    </details>
+  </main>
+</div>
+<script src="../assets/nav.js"></script>
+<script type="module" src="../assets/drone/drone.js"></script>
+</body>
+</html>

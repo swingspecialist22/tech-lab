@@ -30,6 +30,12 @@
         { href: 'energy/wind.html', label: '풍력 발전기 실험' }
       ] }
     ] },
+    { name: '수송', icon: 'drone', groups: [
+      { name: '실습', items: [
+        { href: 'transport/drone.html', label: '드론 띄우기' },
+        { href: 'transport/code.html', label: '드론 코딩' }
+      ] }
+    ] },
     { name: '아두이노', icon: 'plug', groups: [
       { name: '실습', items: [
         { href: 'arduino/lab.html', label: '아두이노 실습' },
@@ -55,6 +61,7 @@
     cube: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9',
     build: 'M5 21V5l8-2v18M13 9h6v12M3 21h18M8 8.5h2M8 12.5h2M8 16.5h2M16 13v.01M16 17v.01',
     bolt: 'M13 3 5 13.5h6L10 21l9-10.5h-6.5z',
+    drone: 'M9.5 9.5h5v5h-5zM9.5 9.5 7.3 7.3M14.5 9.5l2.2-2.2M9.5 14.5l-2.2 2.2M14.5 14.5l2.2 2.2M8 5.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0M21 5.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0M8 18.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0M21 18.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0',
     plug: 'M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4',
     cpu: 'M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4',
     side: 'M6 5h12a2.5 2.5 0 0 1 2.5 2.5v9A2.5 2.5 0 0 1 18 19H6a2.5 2.5 0 0 1-2.5-2.5v-9A2.5 2.5 0 0 1 6 5zM7.5 9v6',
