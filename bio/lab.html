@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- 검색 -->
+<title>생명공학 연구소 · 핵이식, 유전자 재조합, 유전자 가위 게임 · 기술 실습실</title>
+<meta name="description" content="현미경으로 핵을 바꾸고, 설계도 조각을 잘라 대장균 공장에서 약을 만들고, 유전자 가위로 새 작물을 만들며 생명 기술을 쉽게 배우는 무료 게임형 실습입니다.">
+<link rel="canonical" href="https://xn--ok0b319a2qa.kr/bio/lab.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="기술 실습실">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="생명공학 연구소 · 기술 실습실">
+<meta property="og:description" content="현미경으로 핵을 바꾸고, 설계도 조각을 잘라 대장균 공장에서 약을 만들고, 유전자 가위로 새 작물을 만들며 생명 기술을 쉽게 배우는 무료 게임형 실습입니다.">
+<meta property="og:url" content="https://xn--ok0b319a2qa.kr/bio/lab.html">
+<meta property="og:image" content="https://xn--ok0b319a2qa.kr/assets/og/bio.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://xn--ok0b319a2qa.kr/#site","name":"기술 실습실","alternateName":["기술실","기술실.kr"],"url":"https://xn--ok0b319a2qa.kr/","inLanguage":"ko"},{"@type":"LearningResource","@id":"https://xn--ok0b319a2qa.kr/bio/lab.html#work","name":"생명공학 연구소","description":"현미경으로 핵을 바꾸고, 설계도 조각을 잘라 대장균 공장에서 약을 만들고, 유전자 가위로 새 작물을 만들며 생명 기술을 쉽게 배우는 무료 게임형 실습입니다.","url":"https://xn--ok0b319a2qa.kr/bio/lab.html","image":"https://xn--ok0b319a2qa.kr/assets/og/bio.jpg","inLanguage":"ko","learningResourceType":"가상 실습","educationalLevel":"중학교","teaches":"생명기술, 생명공학, 핵이식, 복제 동물, 유전자 재조합, 대장균, 인슐린, 유전자 가위, 크리스퍼, 세포 융합, 조직 배양","isAccessibleForFree":true,"isPartOf":{"@id":"https://xn--ok0b319a2qa.kr/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"기술 실습실","item":"https://xn--ok0b319a2qa.kr/"},{"@type":"ListItem","position":2,"name":"생명공학 연구소"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"유전자 재조합과 유전자 가위는 어떻게 달라요?","acceptedAnswer":{"@type":"Answer","text":"유전자 재조합은 다른 생물의 유전자를 끼워 넣는 기술이고, 유전자 가위는 원래 있던 유전자를 골라 자르는 기술이에요."}},{"@type":"Question","name":"핵이식은 어떤 기술이에요?","acceptedAnswer":{"@type":"Answer","text":"난자의 핵을 빼고 다른 세포의 핵을 넣어 새끼가 태어나게 하는 기술이에요. 누구를 닮은 새끼가 태어나는지는 실습에서 직접 확인해 보세요."}},{"@type":"Question","name":"어떤 게임이 있어요?","acceptedAnswer":{"@type":"Answer","text":"현미경 보며 핵 바꾸기, 알맞은 가위로 잘라 끼우기, 모양 찾아 자르기, 의뢰에 맞는 기술 고르기가 있어요. 별을 모으면 연구원 등급이 올라가요."}}]}]}</script>
+<!-- /검색 -->
+<link rel="icon" type="image/svg+xml" href="../assets/icon.svg">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <div class="scrim"></div>
+  <main class="main">
+    <div class="lab-head">
+      <div class="page-h">
+        <h1>생명공학 연구소</h1>
+        <p>연구원이 되어 생명 기술로 필요한 것을 만들어요.</p>
+      </div>
+      <div class="seg wrap" id="mis"></div>
+    </div>
+    <div class="work quake bio" id="work">
+      <section class="panel">
+        <div class="ckt-box">
+          <canvas class="trk swipe" id="field" aria-label="현미경으로 본 난자"></canvas>
+          <svg class="bio-svg" id="board" viewBox="0 0 700 504" aria-label="DNA 작업대"></svg>
+          <div class="bio-deck" id="deck" aria-live="polite" hidden></div>
+          <div class="qk-top"><span class="chip" id="phase"></span></div>
+          <div class="goal-msg off" id="goal" role="status" title="눌러서 닫기"></div>
+        </div>
+        <div class="rdash four" id="dash"></div>
+      </section>
+
+      <div class="qk-side">
+      <section class="panel">
+        <div class="bio-rank" id="rank"></div>
+        <p class="mission" id="mission"></p>
+        <div id="ctl"></div>
+        <div class="row run-row">
+          <button class="btn primary" id="run">▶ 시작</button>
+          <span class="spacer"></span>
+          <button class="btn sm" id="reset">처음으로</button>
+        </div>
+        <div class="rec-wrap" id="recWrap" hidden><table class="rec" id="rec"></table></div>
+      </section>
+      <section class="panel qk-learn" id="learn" aria-live="polite"></section>
+      </div>
+    </div>
+    <section class="panel qk-why">
+      <details class="why">
+        <summary>진짜 연구와 다른 점은?</summary>
+        <p>세모, 네모 같은 모양은 알아보기 쉽게 바꾼 것이에요. 진짜 유전자에는 A, T, G, C 네 글자로 된 암호가 길게 이어져 있고, 가위는 그 글자를 읽고 잘라요.</p>
+        <p>갈색으로 덜 변하는 버섯과 흰가루병에 강한 밀은 정말로 만든 적이 있어요. 카페인이 적은 커피는 아직 연구하고 있어요.</p>
+      </details>
+    </section>
+    <details class="why about">
+      <summary>생명 기술, 더 알아보기</summary>
+      <h2>유전자 재조합과 유전자 가위는 어떻게 달라요?</h2>
+      <p>유전자 재조합은 다른 생물의 유전자를 끼워 넣는 기술이고, 유전자 가위는 원래 있던 유전자를 골라 자르는 기술이에요.</p>
+      <h2>핵이식은 어떤 기술이에요?</h2>
+      <p>난자의 핵을 빼고 다른 세포의 핵을 넣어 새끼가 태어나게 하는 기술이에요. 누구를 닮은 새끼가 태어나는지는 실습에서 직접 확인해 보세요.</p>
+      <h2>어떤 게임이 있어요?</h2>
+      <p>현미경 보며 핵 바꾸기, 알맞은 가위로 잘라 끼우기, 모양 찾아 자르기, 의뢰에 맞는 기술 고르기가 있어요. 별을 모으면 연구원 등급이 올라가요.</p>
+    </details>
+  </main>
+</div>
+<script src="../assets/nav.js"></script>
+<script type="module" src="../assets/bio/lab.js"></script>
+</body>
+</html>
