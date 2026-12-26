@@ -355,7 +355,7 @@ input[type=range]:disabled { opacity: .45; }
 .inp .hold.on { background: #e11d48; border-color: #e11d48; color: #fff; }
 .wiring { margin: -4px 0 10px; font-size: 13.5px; color: var(--sub); line-height: 1.5; }
 .editor { position: relative; display: flex; height: clamp(240px, 42vh, 460px); margin-top: 10px; border-radius: 8px; overflow: hidden; background: #262624; border: 1px solid #3a3936; }
-.editor .gutter, .editor textarea { font: 13.5px/1.55 ui-monospace, "Cascadia Code", Consolas, "D2Coding", monospace; padding: 10px 0; margin: 0; }
+.editor .gutter, .editor textarea { font: 13.5px/1.55 ui-monospace, "Cascadia Code", Consolas, "D2Coding", "Malgun Gothic", monospace; padding: 10px 0; margin: 0; }
 .editor .gutter { flex: none; width: 38px; text-align: right; padding-right: 8px; padding-bottom: 30px; color: #87847b; background: #1f1f1d; overflow: hidden; user-select: none; }
 .editor .gutter b { color: #fff; background: #dc2626; border-radius: 3px; padding: 0 3px; }
 .editor textarea {
@@ -939,3 +939,34 @@ button.dr-p:focus-visible { outline: 3px solid var(--accent); outline-offset: 2p
 .work.dcode .serial { height: auto; max-height: 64px; padding: 6px 10px; }
 .work.dcode .err { margin-top: 6px; font-size: 13.5px; }
 @container (max-width: 800px) { .dc-pal button { padding: 6px 8px; font-size: 13px; } .dc-tool { gap: 4px; } .dc-tool button { padding: 5px 7px; font-size: 12.5px; } .dc-tool b { font-size: 12.5px; } .work.dcode .dc-v .chip { padding: 4px 9px; } }
+/* ---------- 수송 › 드론 만들기 ---------- */
+.work.dmake .wireb { display: none; position: absolute; inset: 0; height: 100%; aspect-ratio: auto; background: #f7f5ee; }
+.work.dmake.wiring .wireb { display: block; }
+.work.dmake.wiring .trk { visibility: hidden; }
+.dm-graph { display: none; position: absolute; left: 8px; right: 8px; bottom: 8px; width: calc(100% - 16px); height: 25%; border-radius: 8px; background: rgba(255, 255, 255, .88); pointer-events: none; }
+.work.dmake.code .dm-graph { display: block; }
+.work.dmake.code .goal-msg { top: 8px; bottom: auto; }
+.work.dmake .run-row { margin-top: 10px; }
+.work.dmake .editor { height: 300px; margin-top: 8px; }
+.work.dmake.running .editor { border-color: #16a34a; }
+.work.dmake .editor textarea { padding-bottom: 14px; }
+.work.dmake .err { margin-top: 6px; font-size: 13.5px; }
+.work.dmake #ctl .qk-desc { margin-top: 8px; font-size: 13.5px; }
+.dm-row { display: flex; align-items: center; gap: 8px; margin-top: 7px; font-size: 14px; }
+.dm-row > span { flex: none; width: 56px; color: var(--sub); font-weight: 600; white-space: nowrap; }
+.dm-row .seg { flex: 1; min-width: 0; }
+.dm-row .seg button { flex: 1; min-width: 0; padding: 7px 4px; white-space: nowrap; }
+.dm-row small { flex: none; width: 104px; color: var(--mute); font-size: 12.5px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.dm-pins { margin: 8px 0 0; padding: 10px 14px; border-radius: 8px; background: #262624; color: #d6d3c7; font: 13.5px/1.7 ui-monospace, "Cascadia Code", Consolas, "D2Coding", "Malgun Gothic", monospace; overflow-x: auto; }
+.dm-pins span { display: block; margin: 0 -14px; padding: 0 14px; }
+.dm-pins span.on { background: rgba(34, 197, 94, .3); }
+.dm-pins b { color: #fff; }
+.dm-pins i { color: #a5a296; font-style: normal; }
+.dc-pal span { align-self: center; margin-left: 4px; color: var(--mute); font-size: 12.5px; }
+.work.dmake .wireb .dt.big { font-size: 17px; font-weight: 700; fill: #bf5029; }
+.work.dmake .wireb .dt.b { fill: #4b4a45; font-size: 14px; }
+.work.dmake .wireb .dt.want { fill: #15803d; font-size: 16px; font-weight: 700; }
+.work.dmake .wireb .bt.dim { fill: #cbd5e1; font-weight: 500; }
+.work.dmake .wireb .bt.pin { font-size: 14px; }
+@container (max-width: 860px) { .dm-row { gap: 6px; font-size: 13.5px; } .dm-row > span { width: 50px; } .dm-row small { width: 88px; font-size: 11.5px; } .work.dmake .dc-pal span { display: none; } }
+@container (min-width: 761px) and (max-width: 860px) { .work.dmake .dm-row small { width: 78px; } .work.dmake .dm-row .seg button { padding: 7px 0; font-size: 12.5px; } .work.dmake .editor .gutter, .work.dmake .editor textarea { font-size: 12px; } .work.dmake .editor .gutter { width: 30px; padding-right: 6px; } .work.dmake .editor textarea { padding-left: 6px; padding-right: 0; } .work.dmake .rec { font-size: 12.5px; } .work.dmake .rec :is(th, td) { padding-inline: 4px; } }

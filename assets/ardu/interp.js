@@ -185,7 +185,7 @@ function charCode(lit) {
 /* ---------- 오류를 쉬운 말로 ---------- */
 const KNOWN = ['pinMode', 'digitalWrite', 'digitalRead', 'analogRead', 'analogWrite', 'delay', 'millis', 'tone', 'noTone',
   'map', 'constrain', 'random', 'Serial', 'println', 'print', 'begin', 'HIGH', 'LOW', 'INPUT', 'OUTPUT', 'INPUT_PULLUP',
-  'Servo', 'attach', 'write', 'setup', 'loop', 'LED_BUILTIN', 'available', 'read', 'pulseIn', 'readStringUntil'];
+  'Servo', 'attach', 'write', 'setup', 'loop', 'LED_BUILTIN', 'available', 'read', 'pulseIn', 'readStringUntil', 'readAngle', 'readSpeed', 'startSensor', 'holdHeight', 'balance'];
 function suggest(name) {
   const k = KNOWN.find(x => x.toLowerCase() === String(name).toLowerCase() && x !== name);
   return k ? ` 혹시 ${k} 아닌가요? 대문자·소문자를 확인하세요.` : ' 변수를 만들었는지, 철자가 맞는지 확인하세요.';
@@ -199,7 +199,7 @@ function lineOff() {
   }
   return OFF;
 }
-function runtimeError(e) {
+export function runtimeError(e) {
   if (e instanceof CodeError) return e;
   const r = /<anonymous>:(\d+):\d+/.exec(e.stack || '');
   const line = r ? +r[1] - lineOff() : null;
@@ -234,8 +234,9 @@ function fmt(v, f) {
   return String(v);
 }
 function pinErr(msg) { const e = new RangeError(msg); e.kid = true; return e; }
-function buildApi(hw, ctl) {
-  const t0 = performance.now();
+/* ctl.now: 가짜 시계(ms)를 쓰는 실습에서만 준다 */
+export function buildApi(hw, ctl) {
+  const clock = ctl.now || (() => performance.now()), t0 = clock();
   const pin = p => {
     const n = Math.trunc(Number(p));
     if (!(n >= 0 && n <= 19)) throw pinErr(`${p}번 핀은 없어요. 0~13번, A0~A5를 쓰세요.`);
@@ -256,8 +257,8 @@ function buildApi(hw, ctl) {
     analogWrite: (p, v) => hw.awrite(pin(p), clamp(Math.trunc(Number(v) || 0), 0, 255)),
     tone: (p, f, d) => hw.tone(pin(p), Number(f) || 0, d),
     noTone: p => hw.noTone(pin(p)),
-    millis: () => Math.floor(performance.now() - t0),
-    micros: () => Math.floor((performance.now() - t0) * 1000),
+    millis: () => Math.floor(clock() - t0),
+    micros: () => Math.floor((clock() - t0) * 1000),
     map: (x, a, b, c, d) => Math.trunc((x - a) * (d - c) / (b - a)) + c,
     constrain: (x, a, b) => clamp(x, a, b),
     min: Math.min, max: Math.max, abs: Math.abs, sq: x => x * x, sqrt: Math.sqrt, pow: Math.pow,
@@ -295,12 +296,13 @@ function buildApi(hw, ctl) {
 const NAMES = Object.keys(buildApi({}, {}));
 const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
 
-export function compile(src) {
+/* extra: 그 실습에만 있는 명령 이름들 */
+export function compile(src, extra = []) {
   const { m, strs } = mask(src);
   check(m);
   const js = transpile(m, strs);
   try {
-    return new AsyncFunction('__api', `"use strict";const {${NAMES.join(',')}}=__api;{` + js +
+    return new AsyncFunction('__api', `"use strict";const {${[...NAMES, ...extra].join(',')}}=__api;{` + js +
       '\nreturn { setup: typeof setup === "function" ? setup : null, loop: typeof loop === "function" ? loop : null };}');
   } catch (e) { throw syntaxError(e, m); }
 }

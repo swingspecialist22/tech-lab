@@ -8,6 +8,7 @@ export const ACTS = [
   { unit: '에너지', id: 'solar', href: 'energy/solar.html', name: '태양광 패널 실험', mis: [['dir', '방향 찾기'], ['spring', '봄·가을 각도'], ['summer', '여름 각도'], ['winter', '겨울 각도']] },
   { unit: '에너지', id: 'wind', href: 'energy/wind.html', name: '풍력 발전기 실험', mis: [['wind', '바람 세기'], ['len', '날개 길이'], ['pitch', '날개 각도'], ['h', '탑 높이']] },
   { unit: '수송', id: 'drone', href: 'transport/drone.html', name: '드론 띄우기', mis: [['spin', '프로펠러 방향'], ['move', '세기로 움직이기'], ['power', '배터리와 무게'], ['deliver', '배달하기']] },
+  { unit: '수송', id: 'dmake', href: 'transport/make.html', name: '드론 만들기', mis: [['design', '설계하기'], ['wire', '연결하기'], ['balance', '균형 잡기'], ['damp', '흔들림 줄이기'], ['fly', '첫 비행']] },
   { unit: '수송', id: 'dcode', href: 'transport/code.html', name: '드론 코딩', mis: [['seq', '순서대로'], ['loop', '반복하기'], ['sense', '센서로 찾기'], ['farm', '논에 비료 주기']] },
   { unit: '아두이노', id: 'ardu', href: 'arduino/lab.html', name: '아두이노 실습', mis: [['blink', 'LED 깜빡이기'], ['traffic', '신호등'], ['button', '버튼'], ['pot', '가변저항'], ['light', '자동 가로등'], ['buzzer', '부저'], ['servo', '서보 모터']] },
   { unit: '아두이노', id: 'robot', href: 'arduino/robot.html', name: '라인 트레이서 로봇', mis: [['go', '앞으로 가서 멈추기'], ['stop', '정지선에서 멈추기'], ['oval', '선 따라 한 바퀴'], ['curvy', '구불구불 길'], ['stopbar', '정지선 지키기']] },

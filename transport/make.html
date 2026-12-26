@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- 검색 -->
+<title>드론 만들기 · 아두이노로 드론 설계하고 균형 잡기 · 기술 실습실</title>
+<meta name="description" content="몸체, 모터, 프로펠러, 배터리를 골라 드론을 설계하고, 기울기 센서와 모터를 아두이노에 이은 뒤, 균형을 잡는 코드를 짜서 날려 보는 무료 가상 실습입니다.">
+<link rel="canonical" href="https://xn--ok0b319a2qa.kr/transport/make.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="기술 실습실">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="드론 만들기 · 기술 실습실">
+<meta property="og:description" content="몸체, 모터, 프로펠러, 배터리를 골라 드론을 설계하고, 기울기 센서와 모터를 아두이노에 이은 뒤, 균형을 잡는 코드를 짜서 날려 보는 무료 가상 실습입니다.">
+<meta property="og:url" content="https://xn--ok0b319a2qa.kr/transport/make.html">
+<meta property="og:image" content="https://xn--ok0b319a2qa.kr/assets/og/dmake.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://xn--ok0b319a2qa.kr/#site","name":"기술 실습실","alternateName":["기술실","기술실.kr"],"url":"https://xn--ok0b319a2qa.kr/","inLanguage":"ko"},{"@type":"LearningResource","@id":"https://xn--ok0b319a2qa.kr/transport/make.html#work","name":"드론 만들기","description":"몸체, 모터, 프로펠러, 배터리를 골라 드론을 설계하고, 기울기 센서와 모터를 아두이노에 이은 뒤, 균형을 잡는 코드를 짜서 날려 보는 무료 가상 실습입니다.","url":"https://xn--ok0b319a2qa.kr/transport/make.html","image":"https://xn--ok0b319a2qa.kr/assets/og/dmake.jpg","inLanguage":"ko","learningResourceType":"가상 실습","educationalLevel":"중학교","teaches":"드론 만들기, 드론 설계, 아두이노 드론, 기울기 센서, 피드백 제어, PD 제어, 변속기","isAccessibleForFree":true,"isPartOf":{"@id":"https://xn--ok0b319a2qa.kr/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"기술 실습실","item":"https://xn--ok0b319a2qa.kr/"},{"@type":"ListItem","position":2,"name":"드론 만들기"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"아두이노로 드론을 만들 수 있어요?","acceptedAnswer":{"@type":"Answer","text":"네. 기울기 센서로 드론이 기운 정도를 재고, 변속기를 거쳐 모터 네 개의 세기를 조절하면 돼요. 여기에서는 부품을 사지 않고 화면에서 설계, 연결, 코딩을 차례로 해 봐요."}},{"@type":"Question","name":"드론은 어떻게 균형을 잡아요?","acceptedAnswer":{"@type":"Answer","text":"기운 정도를 재고 모터 세기를 고치는 일을 1초에 100번쯤 되풀이해요. 얼마나 세게 고쳐야 하는지는 실습에서 숫자를 바꾸며 직접 찾아보세요."}},{"@type":"Question","name":"코딩을 처음 해도 할 수 있어요?","acceptedAnswer":{"@type":"Answer","text":"네. 바탕이 되는 코드는 이미 있고, 빠진 식을 단추로 넣거나 직접 쓰면 돼요. 설계와 전선 잇기부터 차례로 하면 어렵지 않아요."}}]}]}</script>
+<!-- /검색 -->
+<link rel="icon" type="image/svg+xml" href="../assets/icon.svg">
+<link rel="stylesheet" href="../assets/site.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <div class="scrim"></div>
+  <main class="main">
+    <div class="lab-head">
+      <div class="page-h">
+        <h1>드론 만들기</h1>
+        <p>부품을 골라 만들고, 코드로 균형을 잡아요.</p>
+      </div>
+      <div class="seg wrap" id="mis"></div>
+    </div>
+    <div class="work quake drone dmake" id="work">
+      <section class="panel">
+        <div class="ckt-box">
+          <canvas class="trk" id="field" aria-label="내가 만드는 드론"></canvas>
+          <svg class="wireb" id="wire" aria-label="드론 배선 그림"></svg>
+          <canvas class="dm-graph" id="graph" aria-label="기울기 그래프"></canvas>
+          <div class="qk-top"><span class="chip" id="phase"></span></div>
+          <div class="goal-msg off" id="goal" role="status" title="눌러서 닫기"></div>
+        </div>
+        <div class="rdash four" id="dash"></div>
+      </section>
+
+      <div class="qk-side">
+      <section class="panel">
+        <p class="mission" id="mission"></p>
+        <div id="ctl"></div>
+        <div class="row run-row">
+          <button class="btn primary" id="run">▶ 실행</button>
+          <button class="btn" id="stop" disabled>■ 멈춤</button>
+          <span class="spacer"></span>
+          <button class="btn sm" id="reset">처음으로</button>
+        </div>
+        <div id="codeBox" hidden>
+          <div class="dc-pal" id="pal" aria-label="누르면 코드에 들어가는 식"></div>
+          <div class="editor" id="ed">
+            <i class="ed-now" id="strip" hidden></i>
+            <pre class="gutter" id="gut" aria-hidden="true"></pre>
+            <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="드론 아두이노 코드"></textarea>
+          </div>
+          <div class="dc-tool" id="tool">
+            <b id="lineNo"></b>
+            <button data-t="minus" title="숫자 줄이기">숫자 −</button>
+            <button data-t="plus" title="숫자 늘리기">숫자 ＋</button>
+          </div>
+          <p class="err" id="err" hidden></p>
+        </div>
+        <div class="rec-wrap" id="recWrap" hidden><table class="rec" id="rec"></table></div>
+        <div id="ans" hidden></div>
+      </section>
+      <section class="panel qk-learn" id="learn" aria-live="polite"></section>
+      </div>
+    </div>
+    <section class="panel qk-why">
+      <details class="why">
+        <summary>코드에 쓰는 명령은?</summary>
+        <p><b>readAngle(LR)</b>은 좌우로 기운 각, <b>readAngle(FB)</b>는 앞뒤로 기운 각이에요. <b>readSpeed</b>는 1초에 몇 도씩 기우는지 알려 줘요.</p>
+        <p><b>analogWrite(핀, 세기)</b>는 모터를 0부터 255까지의 세기로 돌려요. <b>holdHeight(100)</b>은 높이 100 cm를 지키는 데 알맞은 세기예요.</p>
+      </details>
+      <details class="why">
+        <summary>진짜 드론을 만들 때와 다른 점은?</summary>
+        <p>부품의 무게, 힘, 값은 설계를 연습하려고 어림잡은 숫자예요. 진짜 변속기는 신호를 보내는 방법이 제품마다 달라요.</p>
+        <p>진짜로 만들 때는 균형을 맞추는 데 시간이 오래 걸려요. 프로펠러와 배터리도 위험해서, 선생님과 함께 프로펠러를 빼고 시험해야 해요.</p>
+      </details>
+    </section>
+    <details class="why about">
+      <summary>드론 만들기, 더 알아보기</summary>
+      <h2>아두이노로 드론을 만들 수 있어요?</h2>
+      <p>네. 기울기 센서로 드론이 기운 정도를 재고, 변속기를 거쳐 모터 네 개의 세기를 조절하면 돼요. 여기에서는 부품을 사지 않고 화면에서 설계, 연결, 코딩을 차례로 해 봐요.</p>
+      <h2>드론은 어떻게 균형을 잡아요?</h2>
+      <p>기운 정도를 재고 모터 세기를 고치는 일을 1초에 100번쯤 되풀이해요. 얼마나 세게 고쳐야 하는지는 실습에서 숫자를 바꾸며 직접 찾아보세요.</p>
+      <h2>코딩을 처음 해도 할 수 있어요?</h2>
+      <p>네. 바탕이 되는 코드는 이미 있고, 빠진 식을 단추로 넣거나 직접 쓰면 돼요. 설계와 전선 잇기부터 차례로 하면 어렵지 않아요.</p>
+    </details>
+  </main>
+</div>
+<script src="../assets/nav.js"></script>
+<script type="module" src="../assets/drone/make.js"></script>
+</body>
+</html>

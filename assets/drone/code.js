@@ -1,14 +1,15 @@
 /* 기술 실습실 · 수송 › 드론 코딩
-   파이썬 코드로 드론을 날린다. 명령 이름과 값의 범위는 진짜 텔로 드론의 djitellopy와 같다.
+   파이썬 코드로 드론을 날린다. 명령은 이 활동에서 쓰려고 만든 drone 모듈이다(한 번에 20~500 cm).
    실행기는 라즈베리파이 실습의 py.js, 비행 계산은 code-sim.js. 저장: code-<미션>(코드), m, solved */
 import { createPython, BF, Mod, E, P, isNum, nv } from '../rpi/py.js';
 import { pyEditor } from '../rpi/editor.js';
 import { $, clamp, makePage } from '../construct/page.js';
 import { course, flyer } from './code-sim.js';
 import { CodeScene } from './code-scene.js';
+import { myDesign, useDrone } from './my-drone.js';
 
 /* ---------- 미션 ---------- */
-const HEAD = 'from djitellopy import Tello\n\ndrone = Tello()\ndrone.connect()\n\n';
+const HEAD = 'from drone import Drone\n\ndrone = Drone()\ndrone.connect()\n\n';
 const START = {
   seq: HEAD + 'drone.takeoff()\ndrone.move_forward(100)\ndrone.land()\n',
   loop: HEAD + 'drone.takeoff()\ndrone.move_forward(300)\ndrone.rotate_clockwise(90)\ndrone.land()\n',
@@ -24,16 +25,17 @@ const MISSIONS = [
   { key: 'free', name: '자유 비행', text: '마음대로 코딩해서 날려 보세요. 지나간 길이 점으로 남아요.' }
 ];
 
-/* ---------- 드론 명령 (djitellopy와 같은 이름) ---------- */
+/* ---------- 드론 명령 ---------- */
 const MOVE = { move_forward: ['forward', '앞으로'], move_back: ['back', '뒤로'], move_left: ['left', '왼쪽으로'], move_right: ['right', '오른쪽으로'], move_up: ['up', '위로'], move_down: ['down', '아래로'] };
 const TURN = { rotate_clockwise: ['cw', '오른쪽으로 돌기'], rotate_counter_clockwise: ['ccw', '왼쪽으로 돌기'] };
 const FLIP = { flip_forward: '앞으로', flip_back: '뒤로', flip_left: '왼쪽으로', flip_right: '오른쪽으로' };
 const NAMES = ['connect', 'takeoff', 'land', ...Object.keys(MOVE), ...Object.keys(TURN), ...Object.keys(FLIP), 'get_distance_tof', 'get_height', 'get_battery', 'set_speed', 'end'];
 
 const scene = new CodeScene($('field')), code = $('code');
+const own = myDesign(); if (own) { useDrone(scene, own); document.querySelector('.page-h p').textContent = '내가 만든 드론을 파이썬 코드로 날려 보세요.'; } // 드론 만들기에서 설계한 드론
 let F = flyer(course('seq')), running = false, gen = 0, rate = 1, top = false, now = '', lines = new Set(), reads = 0, spin = 0, linked = false, out = '', live = -1, cur = 0;
 
-const fail = msg => { throw E('TelloException', msg); };
+const fail = msg => { throw E('DroneError', msg); };
 const val = (n, a, k, key, lo, hi, unit) => {
   const o = P(n, a, k, [key]), v = nv(o[key]);
   if (!isNum(o[key])) throw E('TypeError', `${n}()의 괄호 안에는 숫자를 넣어요. 예: ${n}(${lo === 1 ? 90 : 100})`);
@@ -55,7 +57,7 @@ function* fly(kind, v, text) {
 }
 function drone() {
   return {
-    pyType: 'Tello', hint: '쓸 수 있는 명령은 코드 칸 위 단추에 있어요.', repr: () => '<Tello 드론>', pyNames: () => NAMES,
+    pyType: 'Drone', hint: '쓸 수 있는 명령은 코드 칸 위 단추에 있어요.', repr: () => '<드론>', pyNames: () => NAMES,
     pyGet(n) {
       if (MOVE[n]) return new BF(n, function* (a, k) { const v = val(n, a, k, 'x', 20, 500, 'cm'); ready(true); lines.add(py.line); return yield* fly(MOVE[n][0], v, `${MOVE[n][1]} ${v} cm`); }, true);
       if (TURN[n]) return new BF(n, function* (a, k) { const v = val(n, a, k, 'x', 1, 360, '도'); ready(true); return yield* fly(TURN[n][0], v, `${TURN[n][1]} ${v}°`); }, true);
@@ -74,17 +76,17 @@ function drone() {
     }
   };
 }
-const TELLO = new Mod('djitellopy', { Tello: new BF('Tello', (a, k) => { P('Tello', a, k, ['host', 'retry_count', 'vs_udp'], { host: null, retry_count: 3, vs_udp: 11111 }); return drone(); }) });
+const DRONE = new Mod('drone', { Drone: new BF('Drone', (a, k) => { P('Drone', a, k, []); return drone(); }) });
 const py = createPython({
   print(t) { out = (out + t).slice(-4000); shell(); }, warn: tip,
-  importHint: n => (n === 'Tello' ? '맨 위에 from djitellopy import Tello를 먼저 써 주세요.' : n === 'drone' ? '먼저 drone = Tello()로 드론을 만들어요.' : '')
+  importHint: n => (n === 'Drone' ? '맨 위에 from drone import Drone을 먼저 써 주세요.' : n === 'drone' ? '먼저 drone = Drone()으로 드론을 만들어요.' : '')
 });
 
 /* ---------- 틀 ---------- */
 $('reset').addEventListener('click', e => { if (code.value !== START[page.key()] && !confirm('코드를 처음으로 되돌릴까요? 지금 코드는 지워져요.')) e.stopImmediatePropagation(); }, true);
 const page = makePage({
   prefix: 'dcode', missions: MISSIONS, aspect: .74,
-  enter(k) { halt(); setup(); code.value = page.store.get('code-' + k, START[k]); opened(); },
+  enter(k) { halt(); setup(); code.value = page.store.get('code-' + k, START[k]).replace(/djitellopy/g, 'drone').replace(/\bTello\b/g, 'Drone'); opened(); /* 처음에 저장된 옛 이름 바꾸기 */ },
   reset(k) { halt(); setup(); code.value = START[k]; ed.flush(); opened(); },
   single: w => (w > 500 ? .45 : .74), after: fitEd, draw
 });
@@ -100,7 +102,7 @@ async function run() {
   halt(); const my = gen; ed.flush(); ed.showErr(null); page.say(''); out = ''; shell();
   setup(); lines = new Set(); reads = spin = 0; linked = false; now = '';
   running = true; ui(); let err = null;
-  try { await py.start(code.value, { djitellopy: TELLO }); } catch (e) { err = e; }
+  try { await py.start(code.value, { drone: DRONE }); } catch (e) { err = e; }
   if (my !== gen) return;
   running = false; live = -1; ui(); strip();
   if (err) { ed.showErr(err); now = '멈춤'; if (F.fly) F.go('land'); fitEd(); if (err.line) { cur = err.line - 1; strip(); } return; }
@@ -116,7 +118,7 @@ $('fast').addEventListener('change', e => { rate = e.target.checked ? 3 : 1; });
 $('view').addEventListener('click', () => { top = !top; $('view').textContent = top ? '비스듬히 보기' : '위에서 보기'; });
 
 /* ---------- 결과 ---------- */
-const m1 = v => (Math.round(v * 10) / 10).toFixed(1), len = () => code.value.split('\n').filter(l => /drone|for |while |if /.test(l) && !/^\s*#|import|Tello\(/.test(l)).length;
+const m1 = v => (Math.round(v * 10) / 10).toFixed(1), len = () => code.value.split('\n').filter(l => /drone|for |while |if /.test(l) && !/^\s*#|import|Drone\(/.test(l)).length;
 function judge() {
   const k = page.key(), s = F.s, L = F.landed;
   now = '끝';

@@ -21,7 +21,7 @@ export function sign(text, color, w = 1) {
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: false })); s.scale.set(w, w * .4, 1); s.renderOrder = 9; return s;
 }
 /* 둥근 화살표: 위에서 볼 때 시계 방향. from에서 span만큼 */
-function curved(r0, r1, span, head) {
+export function curved(r0, r1, span, head) {
   const s = new THREE.Shape(), a0 = Math.PI / 2, a1 = a0 - span, m = (r0 + r1) / 2, p = (r, a) => [Math.cos(a) * r, Math.sin(a) * r];
   s.moveTo(...p(r1, a0)); s.absarc(0, 0, r1, a0, a1, true);
   s.lineTo(...p(m + head, a1)); s.lineTo(...p(m, a1 - head * 1.5 / m)); s.lineTo(...p(m - head, a1)); s.lineTo(...p(r0, a1));
