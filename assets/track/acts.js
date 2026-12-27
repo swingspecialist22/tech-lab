@@ -14,7 +14,7 @@ export const ACTS = [
   { unit: '아두이노', id: 'ardu', href: 'arduino/lab.html', name: '아두이노 실습', mis: [['blink', 'LED 깜빡이기'], ['traffic', '신호등'], ['button', '버튼'], ['pot', '가변저항'], ['light', '자동 가로등'], ['buzzer', '부저'], ['servo', '서보 모터']] },
   { unit: '아두이노', id: 'robot', href: 'arduino/robot.html', name: '라인 트레이서 로봇', mis: [['go', '앞으로 가서 멈추기'], ['stop', '정지선에서 멈추기'], ['oval', '선 따라 한 바퀴'], ['curvy', '구불구불 길'], ['stopbar', '정지선 지키기']] },
   { unit: '아두이노', id: 'farm', href: 'arduino/farm.html', name: '스마트팜', mis: [['water', '물 주기'], ['fan', '더우면 환풍기'], ['light', '흐린 날 조명'], ['all', '스마트팜 완성']] },
-  { unit: '라즈베리파이', id: 'rpi', href: 'rpi/lab.html', name: '파이썬으로 부품 제어', mis: [['blink', 'LED 깜빡이기'], ['button', '버튼'], ['traffic', '신호등'], ['dim', 'LED 밝기'], ['bell', '초인종'], ['melody', '도레미'], ['servo', '서보 모터']] },
+  { unit: '라즈베리파이', id: 'rpi', href: 'rpi/lab.html', name: '파이썬으로 부품 제어', mis: [['blink', 'LED 깜빡이기'], ['button', '버튼'], ['traffic', '신호등'], ['dim', 'LED 밝기'], ['bell', '초인종'], ['melody', '도레미'], ['servo', '서보 모터'], ['dist', '거리 재기'], ['park', '후방 감지기'], ['porch', '자동 현관등'], ['window', '온실 창문']] },
   { unit: '라즈베리파이', id: 'rover', href: 'rpi/rover.html', name: 'AI 자율주행 로봇', mis: [['send', '명령 보내기'], ['sense', '거리 받기'], ['card', 'AI 카드 조종'], ['auto', '자율주행']] }
 ];
 export const UNITS = [...new Set(ACTS.map(a => a.unit))];

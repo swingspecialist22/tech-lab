@@ -43,7 +43,7 @@ function pick(code) {
 const delRoom = ask => { const d = $('del'); if (d) d.innerHTML = ask ? '이 반과 기록을 모두 지울까요? <button class="btn sm bad" id="delY">지우기</button> <button class="btn sm" id="delN">취소</button>' : '<button class="btn sm" id="delA">반 지우기</button>'; };
 
 /* ---------- 현황표 ---------- */
-const NUM = '①②③④⑤⑥⑦⑧⑨⑩';
+const NUM = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮';
 function when(t) { if (!t) return ''; const d = new Date(t), n = new Date(), p = x => String(x).padStart(2, '0'); return d.toDateString() === n.toDateString() ? `${p(d.getHours())}:${p(d.getMinutes())}` : `${d.getMonth() + 1}월 ${d.getDate()}일`; }
 function table() {
   const el = $('tab'); if (!el) return; const A = ACTS.filter(a => a.unit === unit);

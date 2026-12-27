@@ -61,6 +61,48 @@ function servoCheck() {
   };
 }
 
+/* ---------- 센서 미션 ---------- */
+const partOf = (s, type) => s.parts.find(p => p.type === type && s.res && s.res.sense[p.id] && s.res.sense[p.id].power);
+const angleOf = s => { const v = Object.values((s.res && s.res.servo) || {}).find(x => x.power && x.angle != null); return v ? v.angle : null; };
+// 조건이 잠깐이 아니라 ms 동안 이어졌는지
+function steady(ms) { let from = null; return (v, t) => { if (!v) { from = null; return false; } if (from == null) from = t; return t - from >= ms; }; }
+// 잰 거리(cm)가 맨 끝 줄에 나오고, 물체를 10cm 넘게 옮겨도 맞는지
+function distCheck() {
+  let lo = 1e9, hi = -1e9;
+  return s => {
+    const p = partOf(s, 'sonic');
+    if (!p || !p.ping || s.now - p.ping > 3000) return false;
+    const d = p.dist ?? 50, ns = (s.last.match(/\d+(?:\.\d+)?/g) || []).map(Number);
+    if (ns.some(n => Math.abs(n - d) <= 1)) { lo = Math.min(lo, d); hi = Math.max(hi, d); }
+    return hi - lo >= 10;
+  };
+}
+// 조용함 → 느끼면 켜짐 → 다시 꺼짐
+function senseCheck(near, far, on) {
+  let step = 0;
+  const a = steady(500), b = steady(700);
+  return s => {
+    const v = on(s);
+    if (step === 0 && a(far(s) && !v, s.t)) step = 1;
+    else if (step === 1 && near(s) && v) step = 2;
+    else if (step === 2 && b(far(s) && !v, s.t)) return true;
+    return false;
+  };
+}
+// 시원할 때 → 더울 때 창문 각도가 45° 넘게 바뀌고 → 시원해지면 되돌아오는지
+function windowCheck() {
+  let step = 0, cool = 0, key = '', from = 0;
+  return s => {
+    const p = partOf(s, 'dht'), a = angleOf(s);
+    if (!p || a == null) return false;
+    const hot = (p.temp ?? 24) >= 28, k = hot + ':' + a;
+    if (k !== key) { key = k; from = s.t; }
+    if (s.t - from < 600) return false;
+    if (hot) { if (step && Math.abs(a - cool) >= 45) step = 2; } else if (step < 2) { cool = a; step = 1; } else if (Math.abs(a - cool) < 5) return true;
+    return false;
+  };
+}
+
 export const MISSIONS = [
   { key: 'blink', name: 'LED 깜빡이기', check: blinkCheck,
     text: 'LED를 GPIO17에 연결하고 1초마다 깜빡이게 해 보세요.',
@@ -173,7 +215,82 @@ while True:
     sleep(1)
     # 0°와 90°로도 움직여 보세요.
 ` },
-  { key: 'free', name: '자유 실습', check: null,
+  { sense: true, key: 'dist', name: '거리 재기', check: distCheck,
+    text: '거리를 재서 cm로 보여 주고, 물체를 움직여 보세요.',
+    wiring: '초음파 VCC → 3.3V(1번 핀) / Trig → GPIO23(16번 핀) / Echo → GPIO24(18번 핀) / GND → GND',
+    ok: '성공! 물체까지 거리가 보여요. 🎉<br><span class="sub">소리를 쏘고, 부딪혀 돌아오는 시간으로 거리를 재요.</span>',
+    code: `# 초음파 센서로 거리 재기
+from gpiozero import DistanceSensor
+from time import sleep
+
+sensor = DistanceSensor(echo=24, trigger=23)
+
+while True:
+    cm = round(sensor.distance * 100)   # m를 cm로 바꾸기
+    # 여기에 cm를 화면에 보여 주는 코드를 써 보세요.
+    sleep(0.5)
+` },
+  { sense: true, key: 'park', name: '후방 감지기', check: () => senseCheck(
+      s => { const p = partOf(s, 'sonic'); return p && (p.dist ?? 50) < 20; },
+      s => { const p = partOf(s, 'sonic'); return p && (p.dist ?? 50) > 20; }, sounding),
+    text: '20cm보다 가까우면 울리는 후방 감지기를 만들어 보세요.',
+    wiring: '초음파 VCC → 3.3V(1번 핀) / Trig → GPIO23(16번 핀) / Echo → GPIO24(18번 핀) / GND → GND. 부저 + → GPIO18(12번 핀) / − → GND',
+    ok: '성공! 가까우면 울리고, 멀어지면 조용해요. 🎉<br><span class="sub">자동차도 뒤에 단 초음파 센서로 벽까지 거리를 재요.</span>',
+    code: `# 자동차 후방 감지기
+from gpiozero import DistanceSensor, Buzzer
+from time import sleep
+
+sensor = DistanceSensor(echo=24, trigger=23)
+buzzer = Buzzer(18)
+
+while True:
+    cm = round(sensor.distance * 100)
+    print(cm, "cm")
+    if cm < 20:
+        buzzer.on()
+    # 아니면(else) 부저를 끄는 코드를 써 보세요.
+    sleep(0.1)
+` },
+  { sense: true, key: 'porch', name: '자동 현관등', check: () => senseCheck(
+      s => { const p = partOf(s, 'pir'); return p && !!p.moving; },
+      s => { const p = partOf(s, 'pir'); return p && !p.moving; }, s => leds(s).some(p => lit(s, p))),
+    text: '사람이 지나갈 때만 LED가 켜지게 해 보세요.',
+    wiring: '움직임 센서 VCC → 5V(2번 핀) / OUT → GPIO4(7번 핀) / GND → GND. LED는 GPIO17(11번 핀)',
+    ok: '성공! 사람이 지나갈 때만 불이 켜져요. 🎉<br><span class="sub">움직임 센서는 사람 몸에서 나오는 열을 느껴요. 전기를 아끼는 현관등에 써요.</span>',
+    code: `# 사람이 오면 켜지는 현관등
+from gpiozero import MotionSensor, LED
+from signal import pause
+
+pir = MotionSensor(4)
+led = LED(17)
+
+pir.when_motion = led.on     # 움직이면 켜기
+# 움직임이 없으면 LED가 꺼지게 해 보세요. (when_no_motion)
+
+pause()
+` },
+  { sense: true, key: 'window', name: '온실 창문', check: windowCheck,
+    text: '28℃ 이상이면 창문을 열고, 시원해지면 닫아 보세요.',
+    wiring: '온습도 VCC → 3.3V(1번 핀) / DATA → GPIO4(7번 핀) / GND → GND. 서보 주황 → GPIO18(12번 핀) / 빨강 → 5V(2번 핀) / 갈색 → GND',
+    ok: '성공! 더우면 창문이 열리고, 시원하면 닫혀요. 🎉<br><span class="sub">스마트팜 온실도 센서로 온도를 재서 창문을 여닫아요.</span>',
+    code: `# 더우면 열리는 온실 창문
+import board
+import adafruit_dht
+from gpiozero import AngularServo
+from time import sleep
+
+dht = adafruit_dht.DHT11(board.D4)
+window = AngularServo(18, min_angle=-90, max_angle=90)
+
+while True:
+    t = dht.temperature      # 습도는 dht.humidity
+    print(t, "도")
+    if t >= 28:
+        window.angle = 90    # 창문 열기
+    # 아니면(else) 창문을 닫는(-90) 코드를 써 보세요.
+    sleep(1)
+` },
+  { both: true, key: 'free', name: '자유 실습', check: null,
     text: '부품을 마음대로 연결하고 파이썬 코드를 짜 보세요.',
     wiring: '',
     code: `from gpiozero import LED

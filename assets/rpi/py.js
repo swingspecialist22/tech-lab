@@ -1376,12 +1376,13 @@ export function createPython(env) {
   }, true);
   const pauseFn = new BF('pause', function* () { yield { pause: true }; return null; }, true);
   const t0 = Date.now();
+  const clock = () => (env.clock ? env.clock(performance.now()) : performance.now());   // 초음파처럼 아주 짧은 시간을 재는 실습은 시계를 바꿔 끼움
   const CORE = {
     time: new Mod('time', {
       sleep: sleepFn,
-      time: new BF('time', () => new Fl(Date.now() / 1000)),
-      monotonic: new BF('monotonic', () => new Fl(performance.now() / 1000)),
-      perf_counter: new BF('perf_counter', () => new Fl(performance.now() / 1000))
+      time: new BF('time', () => new Fl((performance.timeOrigin + clock()) / 1000)),
+      monotonic: new BF('monotonic', () => new Fl(clock() / 1000)),
+      perf_counter: new BF('perf_counter', () => new Fl(clock() / 1000))
     }),
     signal: new Mod('signal', { pause: pauseFn }),
     random: new Mod('random', {

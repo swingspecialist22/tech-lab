@@ -1,5 +1,5 @@
 /* 기술 실습실 · 아두이노 그림 (브레드보드·보드·부품·전선 SVG) */
-import { NC, ROWS, BB, AR, colX, rowY, PINS, nodePos, legNodes, allHoles } from './circuit.js';
+import { NC, ROWS, BB, AR, colX, rowY, PINS, KINDS, nodePos, legNodes, allHoles } from './circuit.js';
 
 export const LED_COL = { red: '#e3342f', yellow: '#f5c400', green: '#1fae4b' };
 const BANDS = { 220: ['#c0392b', '#c0392b', '#7b4a12'], 330: ['#e67e22', '#e67e22', '#7b4a12'], 1000: ['#7b4a12', '#16181c', '#c0392b'], 10000: ['#7b4a12', '#16181c', '#e67e22'] };
@@ -53,6 +53,9 @@ function unoSVG() {
   s += `<rect x="${AR.x + 76}" y="${AR.y + 128}" width="12" height="7" rx="1.5" fill="#5dff8a"/>` + T(AR.x + 96, AR.y + 135, 'ON', `font-size="8" ${wt}`);
   return s;
 }
+
+// 센서 다리 이름(뒤집으면 순서도 바뀜)
+const tags = (p, L, y) => L.map((a, i) => T(a.x, y, KINDS[p.type].tags[i], `font-size="${KINDS[p.type].tags[i].length > 3 ? 7.2 : 8}" font-weight="800" fill="#fff" text-anchor="middle"`)).join('');
 
 /* 부품: 다리 위치에 맞춰 그림. class 이름은 실행 중 모습을 바꿀 때 씀 */
 export function partSVG(p) {
@@ -117,6 +120,38 @@ export function partSVG(p) {
     s += `<g class="horn" style="transform-origin:${hx}px ${hy}px;transform:rotate(${-(p.angle ?? 90)}deg)"><rect x="${hx - 4}" y="${hy - 5}" width="34" height="10" rx="5" fill="#f4f6f9" stroke="#9aa3ad"/></g>`;
     s += `<circle cx="${hx}" cy="${hy}" r="7" fill="#f4f6f9" stroke="#9aa3ad"/>`;
     s += T(x0 + 2, y - 70, 'SERVO', 'font-size="9" font-weight="700" fill="#dbe6f7"');
+  } else if (p.type === 'sonic') {
+    // 초음파 센서: 눈처럼 생긴 두 원(보내는 쪽 T, 받는 쪽 R)
+    const xs = L.map(a => a.x), cx = (Math.min(...xs) + Math.max(...xs)) / 2, y = L[0].y, cy = y - 57;
+    L.forEach(a => { s += leg(a, y - 26); });
+    s += `<rect x="${cx - 65}" y="${y - 80}" width="130" height="56" rx="4" fill="#1f6fb5" stroke="#164f82"/>`;
+    [[-42, 'T'], [42, 'R']].forEach(([d, t]) => {
+      s += `<g class="ping" opacity="0" fill="none" stroke="#f59e0b" stroke-width="2.5"><circle cx="${cx + d}" cy="${cy}" r="21"/></g>`;
+      s += `<circle cx="${cx + d}" cy="${cy}" r="19" fill="#d5dae0" stroke="#8a939e" stroke-width="1.5"/><circle cx="${cx + d}" cy="${cy}" r="14" fill="#3a3f47"/>`;
+      s += `<path d="M${cx + d - 9} ${cy - 5}h18M${cx + d - 11} ${cy}h22M${cx + d - 9} ${cy + 5}h18M${cx + d - 5} ${cy - 9}v18M${cx + d} ${cy - 11}v22M${cx + d + 5} ${cy - 9}v18" stroke="#6b727c" stroke-width="1"/>`;
+      s += T(cx + d + (d < 0 ? 20 : -20), y - 70, t, 'font-size="7.5" font-weight="800" fill="#cfe4f7" text-anchor="middle"');
+    });
+    s += T(cx, cy + 3, `${p.dist ?? 50}`, 'class="sv1" font-size="15" font-weight="800" fill="#fff" text-anchor="middle"') + T(cx, cy + 13, 'cm', 'font-size="8.5" font-weight="700" fill="#cfe4f7" text-anchor="middle"');
+    s += tags(p, L, y - 28);
+  } else if (p.type === 'pir') {
+    // 움직임 센서: 하얀 반구 뚜껑
+    const cx = L[1].x, y = L[0].y, cy = y - 59;
+    L.forEach(a => { s += leg(a, y - 26); });
+    s += `<rect x="${cx - 36}" y="${y - 90}" width="72" height="66" rx="4" fill="#2f8f57" stroke="#1f6b3f"/>`;
+    s += `<circle class="dome" cx="${cx}" cy="${cy}" r="23" fill="#f4f6f8" stroke="#c3c9d1" stroke-width="1.5"/>`;
+    s += `<path d="M${cx - 21} ${cy - 8}H${cx + 21}M${cx - 21} ${cy + 8}H${cx + 21}M${cx - 11} ${cy - 20}V${cy + 20}M${cx} ${cy - 23}V${cy + 23}M${cx + 11} ${cy - 20}V${cy + 20}" stroke="#d3d8df" stroke-width="1.2" fill="none"/>`;
+    s += T(cx, cy + 9, '🚶', 'class="walk" font-size="25" text-anchor="middle" opacity="0"');
+    s += tags(p, L, y - 28);
+  } else if (p.type === 'dht') {
+    // 온습도 센서: 파란 상자에 구멍
+    const cx = L[1].x, y = L[0].y;
+    L.forEach(a => { s += leg(a, y - 26); });
+    s += `<rect x="${cx - 32}" y="${y - 88}" width="64" height="64" rx="4" fill="#20262e" stroke="#0f1318"/>`;
+    s += `<rect x="${cx - 26}" y="${y - 84}" width="52" height="46" rx="3" fill="#3f9fe0" stroke="#2878b0"/>`;
+    s += `<path d="M${cx - 21} ${y - 79}h42M${cx - 21} ${y - 43}h42" stroke="#1f6596" stroke-width="3.4" stroke-dasharray="4.5 3"/>`;
+    s += T(cx, y - 60, `${p.temp ?? 24}℃`, 'class="sv1" font-size="14.5" font-weight="800" fill="#fff" text-anchor="middle"');
+    s += T(cx, y - 48.5, `💧${p.hum ?? 45}%`, 'class="sv2" font-size="10" font-weight="700" fill="#eaf6ff" text-anchor="middle"');
+    s += tags(p, L, y - 28);
   }
   return s;
 }

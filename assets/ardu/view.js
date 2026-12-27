@@ -77,7 +77,8 @@ export function createView(host, ckt, cb, opt = {}) {
     refs = new Map();
     gParts.querySelectorAll('[data-part]').forEach(g => refs.set(g.dataset.part, {
       g, glow: g.querySelector('.glow'), body: g.querySelectorAll('.body'), burn: g.querySelector('.burn'),
-      waves: g.querySelector('.waves'), horn: g.querySelector('.horn'), cap: g.querySelector('.cap')
+      waves: g.querySelector('.waves'), horn: g.querySelector('.horn'), cap: g.querySelector('.cap'),
+      ping: g.querySelectorAll('.ping'), dome: g.querySelector('.dome'), walk: g.querySelector('.walk'), sv1: g.querySelector('.sv1'), sv2: g.querySelector('.sv2')
     }));
     drawUi();
     if (lastLive) live(lastLive.res, lastLive.ledL);
@@ -263,6 +264,16 @@ export function createView(host, ckt, cb, opt = {}) {
       } else if (p.type === 'btn') {
         r.cap.setAttribute('fill', p.pressed ? '#e11d48' : '#2d333b');
         r.cap.setAttribute('r', p.pressed ? 12 : 14);
+      } else if (p.type === 'sonic') {
+        r.sv1.textContent = p.dist ?? 50;
+        r.ping.forEach(el => el.classList.toggle('on', !!p.using));
+      } else if (p.type === 'pir') {
+        r.walk.classList.toggle('on', !!p.moving);
+        const s = res && res.sense[p.id];
+        r.dome.setAttribute('fill', p.moving && s && s.power ? '#fecaca' : '#f4f6f8');
+      } else if (p.type === 'dht') {
+        r.sv1.textContent = `${p.temp ?? 24}℃`;
+        r.sv2.textContent = `💧${p.hum ?? 45}%`;
       }
     }
   }

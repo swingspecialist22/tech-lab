@@ -27,9 +27,12 @@ const pins = Array.from({ length: PI.n }, () => ({}));
 const servos = {};
 let res = null, dirty = true, viewDirty = true;
 const notes = new Map();
+const eyes = [];                       // 코드가 만든 초음파 센서 [{ t, e }]
+let echo = null, lastClock = 0;        // 돌아오는 소리 { p, step, t0, w, hold, at }
 function resetPins() {
   pins.forEach(p => Object.assign(p, { mode: 'INPUT', out: 0, duty: null, tone: 0, toneDuty: null, slow: null }));
   Object.keys(servos).forEach(k => delete servos[k]);
+  eyes.length = 0; echo = null;
   dirty = true;
 }
 resetPins();
@@ -51,11 +54,52 @@ function ensure() {
   return res;
 }
 
+
+/* ---------- 센서 ----------
+   초음파: 소리가 1cm를 갔다 오는 시간은 0.06ms쯤이라 화면 속 실행기로는 잴 수 없음.
+   그래서 RPi.GPIO로 시간을 직접 재는 코드에서는, Trig가 꺼진 뒤 Echo를 읽을 때마다 시계(time.time)를 돌아온 시간만큼 옮겨 줌. */
+const senseOf = p => (res && !res.short && res.sense && res.sense[p.id]) || null;
+const sonicAt = (t, e) => { ensure(); return ckt.parts.find(p => { const s = p.type === 'sonic' && senseOf(p); return s && s.power && s.pin[1] === t && s.pin[2] === e; }); };
+function clock(real) {
+  if (echo && echo.step && (echo.step < 4 ? real - echo.at < 100 : real < echo.hold)) lastClock = Math.max(lastClock, echo.t0 + (echo.step > 2 ? echo.w : 0));
+  else lastClock = Math.max(lastClock, real);
+  return lastClock;
+}
+function fireTrig(n) {
+  if (!ckt.parts.some(p => p.type === 'sonic')) return;
+  ensure();
+  const p = ckt.parts.find(q => { const s = q.type === 'sonic' && senseOf(q); return s && s.power && s.pin[1] === n; });
+  if (!p) return;
+  const now = performance.now();
+  p.ping = now;
+  echo = { p, step: 0, t0: clock(now), w: 2 * (p.dist ?? 50) / 34300 * 1000, at: now };
+}
+// 쉬는 중 0 → 소리가 돌아오는 동안 1 → 0
+function readEcho(n) {
+  const s = echo && echo.step < 4 && senseOf(echo.p);
+  if (!s || s.pin[2] !== n) return null;
+  echo.at = performance.now(); echo.step++;
+  if (echo.step === 4) echo.hold = echo.at + 3;
+  return echo.step === 2 || echo.step === 3 ? 1 : 0;
+}
+// 코드에서 쓴 핀과 센서 다리가 맞지 않을 때 알려 줄 말
+function eyeWhy({ t, e }) {
+  if (sonicAt(t, e)) return '';
+  const list = ckt.parts.filter(p => p.type === 'sonic');
+  if (!list.length) return '브레드보드에 초음파 센서를 놓고 이어 주세요.';
+  if (sonicAt(e, t)) return `Trig와 Echo가 서로 바뀌었어요. Trig는 GPIO${t}, Echo는 GPIO${e}에 이어 주세요.`;
+  const s = senseOf(list[0]);
+  if (!s || !s.power) return '';
+  return s.pin[1] !== t ? `코드에서 trigger는 ${t}예요. 센서의 Trig를 GPIO${t} 핀에 이어 주세요.` : `코드에서 echo는 ${e}예요. 센서의 Echo를 GPIO${e} 핀에 이어 주세요.`;
+}
+const POWER = { sonic: '3.3V(1번 핀)', pir: '5V(2번 핀)', dht: '3.3V(1번 핀)' };
+
 const hw = {
   mode(n, m) { const p = pins[n]; if (p.mode !== m) { p.mode = m; dirty = true; } },
   write(n, v) {
     const p = pins[n];
     v = v ? 1 : 0;
+    if (!v && p.mode === 'OUTPUT' && p.out === 1) fireTrig(n);
     if (p.mode !== 'OUTPUT' || p.out !== v || p.duty != null || p.tone || p.slow) { Object.assign(p, { mode: 'OUTPUT', out: v, duty: null, tone: 0, slow: null }); dirty = true; }
   },
   pwm(n, d) {
@@ -81,14 +125,20 @@ const hw = {
     if (p.mode === 'OUTPUT') return (p.duty != null ? p.duty >= .5 : p.out) ? 1 : 0;
     const r = ensure();
     if (r.short) return 0;
+    const e = readEcho(n);
+    if (e != null) return e;
     if (r.float[n]) {
-      note('fl' + n, `GPIO${n} 핀이 어디에도 이어지지 않아 값이 제멋대로 바뀌어요. 버튼을 이었는지, 풀업 저항(pull_up)을 썼는지 확인하세요.`);
+      note('fl' + n, `GPIO${n} 핀이 어디에도 이어지지 않아 값이 제멋대로 바뀌어요. 버튼이나 센서를 이었는지, 풀업 저항(pull_up)을 썼는지 확인하세요.`);
       return Math.random() < .5 ? 1 : 0;
     }
     return r.pinV[n] > 1.65 ? 1 : 0;
   },
   servo(n, a) { if (a == null) delete servos[n]; else servos[n] = a; dirty = true; },
-  release(n) { Object.assign(pins[n], { mode: 'INPUT', out: 0, duty: null, tone: 0, toneDuty: null, slow: null }); delete servos[n]; dirty = true; }
+  release(n) { Object.assign(pins[n], { mode: 'INPUT', out: 0, duty: null, tone: 0, toneDuty: null, slow: null }); delete servos[n]; dirty = true; },
+  sonicOpen(t, e) { eyes.push({ t, e }); },
+  sonicClose(t, e) { const i = eyes.findIndex(x => x.t === t && x.e === e); if (i >= 0) eyes.splice(i, 1); },
+  sonic(t, e) { const p = sonicAt(t, e); if (!p) return null; p.ping = performance.now(); return p.dist ?? 50; },
+  dht(n) { ensure(); const p = ckt.parts.find(q => { const s = q.type === 'dht' && senseOf(q); return s && s.power && s.pin[1] === n; }); return p ? { t: p.temp ?? 24, h: p.hum ?? 45 } : null; }
 };
 
 /* ---------- 파이썬 실행기 ---------- */
@@ -98,7 +148,8 @@ const py = createPython({
   print(t) { out += t; if (out.length > 8000) out = out.slice(-6000); outDirty = true; },
   warn(m) { hints.push(m); showHints(); },
   poll() { if (gp) gp.poll(); },
-  importHint, whyMissing
+  clock,
+  importHint: n => importHint(n, true), whyMissing: (m, n) => whyMissing(m, n, true)
 });
 function showHints() {
   const el = $('hint');
@@ -139,6 +190,10 @@ function circuitWarn() {
     if (pins[n].mode !== 'OUTPUT' && !res.float[n] && res.pinV[n] > 3.6)
       return `GPIO${n} 핀에 5V가 들어가요! 라즈베리파이 핀은 3.3V까지만 버텨서 망가질 수 있어요. 5V 대신 3.3V 핀을 쓰세요.`;
   }
+  for (const p of ckt.parts) {
+    const s = p.type === 'sonic' && senseOf(p);
+    if (s && s.power && s.v > 4 && s.pin[2] != null) return '초음파 센서를 5V에 이으면 Echo에서도 5V가 나와 라즈베리파이 핀이 망가질 수 있어요. VCC를 3.3V(1번 핀)에 이어 주세요.';
+  }
   if (running && res.loose && res.loose.length) {
     const r = res.loose[0], minus = r[1] === '-', to = minus ? 'GND' : '3.3V';
     return `${r[0] === 'T' ? '위쪽' : '아래쪽'} ${minus ? '−' : '+'} 줄이 라즈베리파이 ${to}에 이어져 있지 않아요. 그 줄에서 ${to} 핀으로 전선을 하나 이어 주세요.`;
@@ -149,8 +204,12 @@ function circuitWarn() {
     const s = res.servo[p.id];
     if (p.type === 'servo' && s && s.pin != null && !s.power) return '서보 갈색 선은 GND, 빨간 선은 5V에 이어야 움직여요.';
     if (p.type === 'servo' && s && s.pin == null && Object.keys(servos).length) return '서보 주황 선(신호)을 코드에서 쓴 GPIO 핀에 이어 주세요.';
+    const e = KINDS[p.type].sensor && senseOf(p);
+    if (e && !e.power) return `${KINDS[p.type].name}가 꺼져 있어요. VCC는 ${POWER[p.type]}, GND는 GND에 이어 주세요.`;
   }
-  return running ? pinHint() : '';
+  if (!running) return '';
+  for (const x of eyes) { const w = eyeWhy(x); if (w) return w; }
+  return pinHint();
 }
 let warnHidden = '';
 function showWarn() {
@@ -168,8 +227,9 @@ function showWarn() {
 $('warn').addEventListener('click', () => { warnHidden = $('warn').dataset.w || ''; showWarn(); });
 
 /* ---------- 회로판 ---------- */
-const PAL = [['led', 'LED'], ['res', '저항'], ['btn', '버튼'], ['buz', '부저'], ['servo', '서보 모터']];
-const DEF = { led: { color: 'red' }, res: { ohms: 330 }, servo: { angle: 90 } };
+const PAL = [['led', 'LED'], ['res', '저항'], ['btn', '버튼'], ['buz', '부저'], ['servo', '서보'],
+  ['sonic', '초음파'], ['pir', '움직임'], ['dht', '온습도']];
+const DEF = { led: { color: 'red' }, res: { ohms: 330 }, servo: { angle: 90 }, sonic: { dist: 50 }, dht: { temp: 24, hum: 45 } };
 let tool = null;
 const view = createView($('ckt'), ckt, {
   onChange() { dirty = true; saveCkt(); buildInputs(); commit(); },
@@ -180,7 +240,7 @@ const view = createView($('ckt'), ckt, {
   msg(t) { $('cmsg').textContent = t; }
 }, { board: piBoardSVG(), label: '라즈베리파이와 브레드보드', ledRGB: '74,222,128', ledOff: '#24452e', dcBuzz: true });
 function renderPal() {
-  $('pal').innerHTML = '<span class="pal-l">부품</span>' + PAL.map(([k, n]) => `<button class="chip${tool === k ? ' on' : ''}" data-k="${k}">${n}</button>`).join('');
+  $('pal').innerHTML = '<span class="pal-l">부품</span>' + PAL.map(([k, n]) => `${k === 'sonic' ? '<span class="pal-l">센서</span>' : ''}<button class="chip${tool === k ? ' on' : ''}" data-k="${k}" aria-label="${KINDS[k].name}">${n}</button>`).join('');
 }
 $('pal').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -200,7 +260,8 @@ function renderSel(s) {
   if (s.kind === 'wire') h += '<small>끝을 끌면 옮길 수 있어요</small>';
   if (p && p.type === 'led') h += seg('color', [['red', '빨강'], ['yellow', '노랑'], ['green', '초록']], p.color);
   if (p && p.type === 'res') h += seg('ohms', [[220, '220Ω'], [330, '330Ω'], [1000, '1kΩ'], [10000, '10kΩ']], p.ohms);
-  if (p && ['led', 'buz', 'servo'].includes(p.type)) h += '<button class="btn sm" data-a="flip">뒤집기</button>';
+  if (p && KINDS[p.type].sensor) { const t = KINDS[p.type].tags; h += `<small>왼쪽부터 ${(p.flip ? [...t].reverse() : t).join(' · ')}</small>`; }
+  if (p && (['led', 'buz', 'servo'].includes(p.type) || KINDS[p.type].sensor)) h += '<button class="btn sm" data-a="flip">뒤집기</button>';
   bar.innerHTML = h + '<span class="spacer"></span><button class="btn sm" data-a="del" title="지우기 (Delete)">지우기</button>';
 }
 function delSel() {
@@ -221,9 +282,17 @@ $('selbar').addEventListener('click', e => {
   view.render(); renderSel(s);
   dirty = true; saveCkt(); buildInputs(); commit();
 });
+const UNIT = { dist: 'cm', temp: '℃', hum: '%' };
 function buildInputs() {
-  const list = ckt.parts.filter(p => p.type === 'btn');
-  $('inputs').innerHTML = list.map((p, i) => `<div class="inp"><span>버튼${list.length > 1 ? ' ' + (i + 1) : ''}</span><button class="btn sm hold" data-id="${p.id}">누르고 있기</button></div>`).join('');
+  const list = ckt.parts.filter(p => p.type === 'btn' || KINDS[p.type].sensor), cnt = {};
+  const bar = (p, k, name, lo, hi, d) => `<span>${name}</span><input type="range" min="${lo}" max="${hi}" value="${p[k] ?? d}" data-id="${p.id}" data-k="${k}" class="grow" aria-label="${name}"><span class="num">${p[k] ?? d}${UNIT[k]}</span>`;
+  $('inputs').innerHTML = list.map(p => {
+    const n = list.filter(q => q.type === p.type).length > 1 ? ' ' + (cnt[p.type] = (cnt[p.type] || 0) + 1) : '';
+    if (p.type === 'btn') return `<div class="inp"><span>버튼${n}</span><button class="btn sm hold" data-id="${p.id}">누르고 있기</button></div>`;
+    if (p.type === 'pir') return `<div class="inp"><span>움직임${n}</span><button class="btn sm" data-walk="${p.id}">🚶 사람 지나가기</button></div>`;
+    if (p.type === 'sonic') return `<div class="inp">${bar(p, 'dist', '물체 거리' + n, 3, 100, 50)}</div>`;
+    return `<div class="inp two">${bar(p, 'temp', '온도' + n, 0, 50, 24)}${bar(p, 'hum', '습도', 20, 90, 45)}</div>`;
+  }).join('');
 }
 const press = (e, v) => {
   const b = e.target.closest('.hold'); if (!b) return;
@@ -231,11 +300,20 @@ const press = (e, v) => {
   p.pressed = v; b.classList.toggle('on', v); dirty = true;
   if (v) try { b.setPointerCapture(e.pointerId); } catch (er) { /* 합성 이벤트 */ }
 };
+$('inputs').addEventListener('click', e => {
+  const b = e.target.closest('[data-walk]'), p = b && partOf(b.dataset.walk); if (!p) return;
+  p.moving = performance.now() + 3000; dirty = true;   // 진짜 센서도 움직임을 느끼면 몇 초 동안 신호를 냄
+});
+$('inputs').addEventListener('input', e => {
+  const p = partOf(e.target.dataset.id), k = e.target.dataset.k; if (!p || !k) return;
+  p[k] = +e.target.value; e.target.nextElementSibling.textContent = p[k] + UNIT[k]; viewDirty = true;
+});
 $('inputs').addEventListener('pointerdown', e => press(e, true));
 ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => $('inputs').addEventListener(t, e => press(e, false)));
+const LIVE = { pressed: undefined, over: undefined, moving: undefined, ping: undefined, using: undefined };   // 저장하지 않는 것
 function saveCkt() {
   ckt.parts.forEach(p => { p.over = false; }); notes.delete('over');
-  store.set('ckt-' + MISSIONS[mi].key, { parts: ckt.parts.map(p => Object.assign({}, p, { pressed: undefined, over: undefined })), wires: ckt.wires });
+  store.set('ckt-' + MISSIONS[mi].key, { parts: ckt.parts.map(p => Object.assign({}, p, LIVE)), wires: ckt.wires });
 }
 let zoom = 1;
 $('zin').addEventListener('click', () => { zoom = Math.min(2.2, zoom + .4); view.setZoom(zoom); });
@@ -250,7 +328,7 @@ $('clearCkt').addEventListener('click', () => {
 
 /* ---------- 되돌리기 (Ctrl+Z / Ctrl+Y) ---------- */
 let undoS = [], redoS = [], last = null;
-const snap = () => JSON.stringify({ parts: ckt.parts.map(p => Object.assign({}, p, { pressed: undefined, over: undefined })), wires: ckt.wires });
+const snap = () => JSON.stringify({ parts: ckt.parts.map(p => Object.assign({}, p, LIVE)), wires: ckt.wires });
 function commit() {
   const s = snap(); if (s === last) return;
   if (last != null) { undoS.push(last); if (undoS.length > 100) undoS.shift(); }
@@ -258,7 +336,7 @@ function commit() {
 }
 function restore(s) {
   const o = JSON.parse(s), now = new Map(ckt.parts.map(p => [p.id, p]));
-  o.parts.forEach(p => { const q = now.get(p.id); if (q && q.angle !== undefined) p.angle = q.angle; });
+  o.parts.forEach(p => { const q = now.get(p.id); if (q) ['angle', 'dist', 'temp', 'hum'].forEach(k => { if (q[k] !== undefined) p[k] = q[k]; }); });
   ckt.parts = o.parts; ckt.wires = o.wires; last = s;
   view.select(null); dirty = true; saveCkt(); buildInputs();
 }
@@ -376,6 +454,13 @@ function frame(t) {
     const v = (((t - p.slow.t0) / 1000) * p.slow.f) % 1 < p.slow.dc ? 1 : 0;
     if (v !== p.out) { p.out = v; dirty = true; }
   });
+  const now = performance.now();
+  ckt.parts.forEach(p => {
+    if (p.type === 'pir' && p.moving && now > p.moving) { p.moving = 0; dirty = true; }
+    if (p.type !== 'sonic') return;
+    const s = senseOf(p), u = !!(running && s && s.power && (eyes.some(x => x.t === s.pin[1] && x.e === s.pin[2]) || now - (p.ping || -1e9) < 700));
+    if (u !== !!p.using) { p.using = u; viewDirty = true; }
+  });
   ensure();
   const act = running && Math.sin(t / 60) + Math.sin(t / 23) > 0.9 ? 1 : 0;
   if (act !== actOn) { actOn = act; viewDirty = true; }
@@ -391,7 +476,7 @@ function frame(t) {
     el.scrollTop = el.scrollHeight;
   }
   audio();
-  if (running && checker && !ckt.parts.some(p => p.over) && checker({ t: t - t0, parts: ckt.parts, res: res.short ? null : res })) {
+  if (running && checker && !ckt.parts.some(p => p.over) && checker({ t: t - t0, now, parts: ckt.parts, res: res.short ? null : res, get last() { return out.trimEnd().split('\n').pop(); } })) {
     checker = null;
     const M = MISSIONS[mi];
     solved[M.key] = true; if (!track.joined()) store.set('solved', solved);
@@ -401,10 +486,19 @@ function frame(t) {
 }
 
 /* ---------- 미션 ---------- */
+let grp = 0;          // 0 기본, 1 센서 (자유 실습은 둘 다에 보임)
 function renderMis() {
-  $('mis').innerHTML = MISSIONS.map((M, i) => `<button class="${i === mi ? 'on' : ''}" data-i="${i}">${M.name}${solved[M.key] ? ' ✓' : ''}</button>`).join('');
+  if (!MISSIONS[mi].both) grp = MISSIONS[mi].sense ? 1 : 0;
+  document.querySelectorAll('#grp button').forEach(b => b.classList.toggle('on', +b.dataset.g === grp));
+  $('mis').innerHTML = MISSIONS.map((M, i) => (M.both || !!M.sense === !!grp ? `<button class="${i === mi ? 'on' : ''}" data-i="${i}">${M.name}${solved[M.key] ? ' ✓' : ''}</button>` : '')).join('');
 }
 $('mis').addEventListener('click', e => { const b = e.target.closest('button'); if (b && +b.dataset.i !== mi) setMission(+b.dataset.i); });
+$('grp').addEventListener('click', e => {
+  const b = e.target.closest('button'), g = b ? +b.dataset.g : grp; if (g === grp) return;
+  grp = g;
+  const list = MISSIONS.map((M, i) => i).filter(i => !MISSIONS[i].both && !!MISSIONS[i].sense === !!g);
+  setMission(list.find(i => !solved[MISSIONS[i].key]) ?? list[0]);   // 아직 안 푼 첫 미션부터
+});
 let loaded = false;
 function setMission(i) {
   halt();

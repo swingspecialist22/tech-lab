@@ -1,20 +1,25 @@
 /* 기술 실습실 · 라즈베리파이 GPIO 라이브러리 (gpiozero, RPi.GPIO 중 수업에 쓰는 부분)
    부품을 만들면 회로판의 핀 상태(hw)를 바꾸고, 버튼 콜백·깜빡이기는 실행기의 따로 도는 차례(rt.spawn)로 돌린다. */
-import { BF, Mod, E, P, num, nv, isNum, isInt, truthy, repr, wantsArg, josa } from './py.js';
+import { BF, Fl, Mod, E, P, num, nv, isNum, isInt, truthy, repr, wantsArg, josa } from './py.js';
 import { bcmOfPhys, PI_PINS } from './board.js';
 
 export const ZERO_OK = ['LED', 'PWMLED', 'Button', 'Buzzer', 'TonalBuzzer', 'Servo', 'AngularServo'];
+// 회로판에 센서가 있는 실습(파이썬으로 부품 제어)에서만 씀
+const ZERO_SENSE = ['DistanceSensor', 'MotionSensor'];
 const ZERO_OTHER = ['MotionSensor', 'LightSensor', 'DistanceSensor', 'LineSensor', 'RGBLED', 'Motor', 'Robot', 'PhaseEnableMotor', 'TrafficLights',
   'LEDBoard', 'LEDBarGraph', 'MCP3008', 'MCP3004', 'DigitalInputDevice', 'DigitalOutputDevice', 'OutputDevice', 'InputDevice', 'PWMOutputDevice', 'CPUTemperature', 'TimeOfDay'];
 // 이름을 import 없이 썼을 때 알려 줄 말
-export function importHint(name) {
-  if (ZERO_OK.includes(name)) return `${josa(name, '을', '를')} 쓰려면 맨 위에 from gpiozero import ${name} 줄을 먼저 써 주세요.`;
+export function importHint(name, sense) {
+  if (ZERO_OK.includes(name) || (sense && ZERO_SENSE.includes(name))) return `${josa(name, '을', '를')} 쓰려면 맨 위에 from gpiozero import ${name} 줄을 먼저 써 주세요.`;
+  if (sense && (name === 'board' || name === 'adafruit_dht')) return `쓰기 전에 import ${name}를 먼저 써 주세요.`;
+  const eye = sense && { sensor: 'DistanceSensor(echo=24, trigger=23)', pir: 'MotionSensor(4)', dht: 'adafruit_dht.DHT11(board.D4)' }[name];
+  if (eye) return `쓰기 전에 ${name} = ${eye}처럼 센서를 먼저 만들어 주세요.`;
   const dev = { led: 'LED(17)', button: 'Button(2)', btn: 'Button(2)', buzzer: 'Buzzer(18)', bz: 'TonalBuzzer(18)', servo: 'AngularServo(18)', red: 'LED(22)', yellow: 'LED(27)', green: 'LED(17)' }[name];
   if (dev) return `쓰기 전에 ${name} = ${dev}처럼 부품을 먼저 만들어 주세요.`;
   return '';
 }
-export function whyMissing(mod, name) {
-  if (mod === 'gpiozero' && ZERO_OTHER.includes(name)) return `이 실습에서는 ${name}를 쓸 수 없어요. 쓸 수 있는 것: ${ZERO_OK.join(', ')}`;
+export function whyMissing(mod, name, sense) {
+  if (mod === 'gpiozero' && ZERO_OTHER.includes(name)) return `이 실습에서는 ${name}를 쓸 수 없어요. 쓸 수 있는 것: ${[...ZERO_OK, ...(sense ? ZERO_SENSE : [])].join(', ')}`;
   return '';
 }
 const label = n => { const p = PI_PINS.find(q => q.phys === n); return p ? p.label : ''; };
@@ -274,6 +279,101 @@ export function makeGpio(rt, hw) {
     return d;
   }
 
+  /* 초음파 거리 센서: distance는 m 단위. 가까우면 in_range */
+  function distance(a, k) {
+    const o = P('DistanceSensor', a, k, ['echo', 'trigger', 'queue_len', 'max_distance', 'threshold_distance', 'partial', 'pin_factory'],
+      { echo: null, trigger: null, queue_len: 9, max_distance: 1, threshold_distance: 0.3, partial: false, pin_factory: null });
+    if (o.echo === null || o.trigger === null) throw E('GPIOPinMissing', 'DistanceSensor(echo=24, trigger=23)처럼 핀 두 개를 써 주세요.');
+    const echo = pinArg(o.echo, 'DistanceSensor'), trig = pinArg(o.trigger, 'DistanceSensor');
+    const d = new Dev('DistanceSensor', echo, 'DistanceSensor는 distance, when_in_range, when_out_of_range를 써요.');
+    claim(echo, d); claim(trig, d);
+    let max = num(o.max_distance, 'max_distance'), near = num(o.threshold_distance, 'threshold_distance');
+    if (max <= 0) throw E('ValueError', 'max_distance는 0보다 커야 해요.');
+    hw.mode(trig, 'OUTPUT'); hw.write(trig, 0); hw.mode(echo, 'INPUT');
+    hw.sonicOpen(trig, echo);
+    const dist = () => { const cm = hw.sonic(trig, echo); return cm == null ? max : Math.min(max, cm / 100); };
+    const inR = () => dist() < near;
+    const w = { last: inR() };
+    w.check = () => { if (d.closed) return; const r = inR(); if (r !== w.last) { w.last = r; fire(r ? d.wi : d.wo, d); } };
+    watch.push(w);
+    const waitGen = want => function* (aa, kk) {
+      const q = P(want ? 'wait_for_in_range' : 'wait_for_out_of_range', aa, kk, ['timeout'], { timeout: null });
+      if (inR() === want) return true;
+      return yield { until: () => inR() === want, timeout: q.timeout == null ? null : num(q.timeout, 'timeout') };
+    };
+    Object.assign(d.m, {
+      distance: { get: () => new Fl(dist()) },
+      value: { get: () => new Fl(dist() / max) },
+      in_range: { get: () => inR() },
+      max_distance: { get: () => new Fl(max), set: v => { max = num(v, 'max_distance'); } },
+      threshold_distance: { get: () => new Fl(near), set: v => { near = num(v, 'threshold_distance'); } },
+      wait_for_in_range: { gen: waitGen(true) },
+      wait_for_out_of_range: { gen: waitGen(false) },
+      when_in_range: setCb(d, 'wi', 'when_in_range'),
+      when_out_of_range: setCb(d, 'wo', 'when_out_of_range'),
+      echo: { get: () => `GPIO${echo}` },
+      trigger: { get: () => `GPIO${trig}` },
+      close: () => { if (!d.closed) { d.closed = true; [echo, trig].forEach(n => { used.delete(n); hw.release(n); }); hw.sonicClose(trig, echo); } return null; }
+    });
+    return d;
+  }
+
+  /* 움직임(인체 감지) 센서 */
+  function motion(a, k) {
+    const o = P('MotionSensor', a, k, ['pin', 'pull_up', 'active_state', 'queue_len', 'sample_rate', 'threshold', 'partial', 'pin_factory'],
+      { pull_up: false, active_state: null, queue_len: 1, sample_rate: 10, threshold: 0.5, partial: false, pin_factory: null });
+    const pin = pinArg(o.pin, 'MotionSensor'), d = new Dev('MotionSensor', pin, 'MotionSensor는 motion_detected, wait_for_motion(), when_motion, when_no_motion을 써요.');
+    claim(pin, d);
+    const up = o.pull_up !== null && truthy(o.pull_up);
+    hw.mode(pin, o.pull_up === null ? 'INPUT' : up ? 'INPUT_PULLUP' : 'INPUT_PULLDOWN');
+    const seen = () => (hw.read(pin) === 1) !== up;
+    const w = { last: seen() };
+    w.check = () => { if (d.closed) return; const m = seen(); if (m !== w.last) { w.last = m; fire(m ? d.wm : d.wn, d); } };
+    watch.push(w);
+    const waitGen = want => function* (aa, kk) {
+      const q = P(want ? 'wait_for_motion' : 'wait_for_no_motion', aa, kk, ['timeout'], { timeout: null });
+      if (seen() === want) return true;
+      return yield { until: () => seen() === want, timeout: q.timeout == null ? null : num(q.timeout, 'timeout') };
+    };
+    Object.assign(d.m, {
+      motion_detected: { get: () => seen() },
+      is_active: { get: () => seen() },
+      value: { get: () => (seen() ? 1 : 0) },
+      wait_for_motion: { gen: waitGen(true) },
+      wait_for_no_motion: { gen: waitGen(false) },
+      wait_for_active: { gen: waitGen(true) },
+      wait_for_inactive: { gen: waitGen(false) },
+      when_motion: setCb(d, 'wm', 'when_motion'),
+      when_no_motion: setCb(d, 'wn', 'when_no_motion'),
+      when_activated: setCb(d, 'wm', 'when_activated'),
+      when_deactivated: setCb(d, 'wn', 'when_deactivated'),
+      pin: { get: () => `GPIO${pin}` },
+      close: () => d.close()
+    });
+    return d;
+  }
+
+  /* 온습도 센서: gpiozero가 아니라 adafruit_dht 라이브러리. 핀은 board.D4처럼 씀 */
+  function dht(type, a, k) {
+    const o = P(type, a, k, ['pin', 'use_pulseio'], { use_pulseio: false }), pin = o.pin && o.pin.bcm;
+    if (pin == null) throw E('TypeError', `핀은 board.D4처럼 써요. 예: dht = adafruit_dht.${type}(board.D4)`);
+    const d = new Dev(type, pin, `${type}은 temperature(온도), humidity(습도)를 써요.`);
+    claim(pin, d);
+    const read = key => {
+      const r = hw.dht(pin);
+      if (!r) throw E('RuntimeError', `온습도 센서에서 값을 못 받았어요. DATA는 GPIO${pin}, VCC는 3.3V, GND는 GND에 이었는지 확인하세요.`);
+      return type === 'DHT22' ? new Fl(r[key]) : r[key];
+    };
+    Object.assign(d.m, {
+      temperature: { get: () => read('t') },
+      humidity: { get: () => read('h') },
+      measure: () => null,
+      exit: () => d.close()
+    });
+    d.repr = () => `<adafruit_dht.${type} object>`;
+    return d;
+  }
+
   const zero = {
     LED: new BF('LED', (a, k) => digitalOut('LED', a, k, 'LED는 on(), off(), toggle(), blink(), is_lit를 써요.')),
     Buzzer: new BF('Buzzer', (a, k) => digitalOut('Buzzer', a, k, 'Buzzer는 on(), off(), beep()를 써요.')),
@@ -283,6 +383,16 @@ export function makeGpio(rt, hw) {
     Servo: new BF('Servo', (a, k) => servo('Servo', a, k)),
     AngularServo: new BF('AngularServo', (a, k) => servo('AngularServo', a, k))
   };
+  const more = {};
+  if (hw.sonic) {
+    zero.DistanceSensor = new BF('DistanceSensor', distance);
+    zero.MotionSensor = new BF('MotionSensor', motion);
+    const D = {};
+    for (let n = 2; n <= 27; n++) D['D' + n] = { pyType: 'Pin', bcm: n, pyGet: () => undefined, pyNames: () => [], repr: () => `D${n}` };
+    more.board = new Mod('board', D);
+    more.adafruit_dht = new Mod('adafruit_dht', Object.fromEntries(['DHT11', 'DHT22'].map(t => [t, new BF(t, (a, k) => dht(t, a, k))])));
+    more.adafruit_dht.attrs.forEach(c => { c.pyClass = c.name; });
+  }
   Object.values(zero).forEach(c => { c.pyClass = c.name; });
 
   /* ---------- RPi.GPIO ---------- */
@@ -409,7 +519,7 @@ export function makeGpio(rt, hw) {
   const RPi = new Mod('RPi', { GPIO });
 
   return {
-    mods: { gpiozero: new Mod('gpiozero', zero), 'RPi.GPIO': GPIO, RPi },
+    mods: { gpiozero: new Mod('gpiozero', zero), 'RPi.GPIO': GPIO, RPi, ...more },
     // 실행기가 차례마다 부름: 버튼·이벤트가 바뀐 순간을 찾아 콜백을 돌림
     poll() {
       const now = performance.now();

@@ -47,7 +47,7 @@ export function fitBoard(view, wrap, opt = {}) {
     // 코드 칸: 아래 셸(출력 창)까지 한 화면에 보이도록 높이를 맞춤
     if (ed && tailEl) {
       const r = ed.getBoundingClientRect(), tail = tailEl.getBoundingClientRect().bottom - r.bottom;
-      ed.style.height = Math.round(Math.min(460, Math.max(220, innerHeight - (r.top + scrollY) - tail - 26))) + 'px';
+      ed.style.height = Math.round(Math.min(460, Math.max(176, innerHeight - (r.top + scrollY) - tail - 26))) + 'px';
     }
   }
   const again = () => { clearTimeout(timer); timer = setTimeout(layout, 60); };

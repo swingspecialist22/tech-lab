@@ -63,9 +63,19 @@ export const KINDS = {
   pot: { name: '가변저항', legs: [[0, 0], [1, 0], [2, 0]] },
   ldr: { name: '조도 센서', legs: [[0, 0], [2, 0]] },
   buz: { name: '부저', legs: [[0, 0], [2, 0]], tags: ['+', '−'] },
-  servo: { name: '서보 모터', legs: [[0, 0], [1, 0], [2, 0]], tags: ['GND', '5V', '신호'] }
+  servo: { name: '서보 모터', legs: [[0, 0], [1, 0], [2, 0]], tags: ['GND', '5V', '신호'] },
+  // 센서: 전원 다리, 신호 다리, GND
+  sonic: { name: '초음파 센서', legs: [[0, 0], [1, 0], [2, 0], [3, 0]], tags: ['VCC', 'Trig', 'Echo', 'GND'], sensor: true },
+  pir: { name: '움직임 센서', legs: [[0, 0], [1, 0], [2, 0]], tags: ['VCC', 'OUT', 'GND'], sensor: true },
+  dht: { name: '온습도 센서', legs: [[0, 0], [1, 0], [2, 0]], tags: ['VCC', 'DATA', 'GND'], sensor: true }
 };
 export const LED_VF = { red: 1.8, yellow: 2.0, green: 2.1 };
+// 센서가 신호 다리(sig)로 내보내는 전압. min: 켜지는 데 필요한 전압, ohm: 신호가 나오는 세기
+const SENSE = {
+  sonic: { min: 3, sig: 2, ohm: 1000, out: () => 0 },                       // Echo는 쉴 때 0V(잰 거리는 코드 쪽에서 계산)
+  pir: { min: 4.5, sig: 1, ohm: 1000, out: p => (p.moving ? 3.3 : 0) },     // 움직임이 있으면 3.3V
+  dht: { min: 3, sig: 1, ohm: 10000, out: (p, v) => v }                     // 신호선은 쉴 때 전원 전압으로 올라가 있음
+};
 
 // 부품 다리가 꽂힌 구멍(뒤집으면 순서가 바뀜). 판 밖이면 null
 export function legNodes(p) {
@@ -161,6 +171,17 @@ export function solve(ckt, pins, servos, B = UNO) {
     }
   }
 
+  // 센서: VCC와 GND가 맞으면 켜지고, 신호 다리로 약하게 전압을 내보냄
+  const sense = {}, drive = [];
+  items.forEach(it => {
+    const S = SENSE[it.p.type]; if (!S) return;
+    const at = k => (srcs.has(k) ? srcs.get(k)[0].v : null), gpio = k => { for (let n = 0; n < B.n; n++) if (net(pinNode(n)) === k) return n; return null; };
+    const v = at(it.n[0]), power = v != null && v >= S.min && at(it.n[it.n.length - 1]) === 0;
+    sense[it.p.id] = { power, v, pin: it.n.map(gpio) };
+    if (power) drive.push({ k: '~' + it.p.id, v: S.out(it.p, v), to: it.n[S.sig], g: 1 / S.ohm });
+  });
+  drive.forEach(d => srcs.set(d.k, [{ v: d.v, what: '센서' }]));
+
   // 전기가 흐르는 부품
   const els = [];
   items.forEach(it => {
@@ -174,6 +195,7 @@ export function solve(ckt, pins, servos, B = UNO) {
     // LED 자체 저항 + 아두이노 핀 속 저항을 합쳐 약 30Ω: 저항 없이 핀에 이으면 100mA쯤
     else if (t === 'led') els.push({ a: n[0], b: n[1], g: 1 / 30, vf: LED_VF[it.p.color] || 2, led: it, on: false });
   });
+  drive.forEach(d => els.push({ a: d.k, b: d.to, g: d.g }));
   for (let n = 0; n < B.n; n++) {
     const m = pins[n] && pins[n].mode;
     if (m === 'INPUT_PULLUP') els.push({ a: net(pinNode(n)), b: net(B.pullTo), g: B.pullG });
@@ -239,7 +261,7 @@ export function solve(ckt, pins, servos, B = UNO) {
     return found;
   }
 
-  const res = { leds: {}, buz: {}, servo: {}, pinV: [], float: [] };
+  const res = { leds: {}, buz: {}, servo: {}, sense, pinV: [], float: [] };
   items.forEach(it => {
     const id = it.p.id;
     if (it.p.type === 'led') {

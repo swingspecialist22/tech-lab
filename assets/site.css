@@ -336,6 +336,12 @@ input[type=range]:disabled { opacity: .45; }
 .ckt .wend { cursor: grab; }
 .ckt .horn { transition: transform .35s ease-out; }
 .ckt .waves.on { animation: buzz .25s infinite alternate; }
+.ckt .ping circle { transform-box: fill-box; transform-origin: center; }
+.ckt .ping.on { opacity: 1; }
+.ckt .ping.on circle { animation: ping .9s linear infinite; }
+@keyframes ping { from { transform: scale(1); opacity: .9; } to { transform: scale(1.75); opacity: 0; } }
+.ckt .walk.on { animation: walk 3s linear forwards; }
+@keyframes walk { 0% { transform: translateX(46px); opacity: 0; } 12%, 88% { opacity: 1; } 100% { transform: translateX(-46px); opacity: 0; } }
 @keyframes buzz { from { opacity: .35; } to { opacity: 1; } }
 .zoom { position: absolute; right: 8px; bottom: 8px; display: flex; flex-direction: column; gap: 4px; }
 .zoom .btn { width: 34px; padding: 4px 0; background: rgba(255, 255, 255, .92); }
@@ -353,6 +359,11 @@ input[type=range]:disabled { opacity: .45; }
 .inp > span:first-child { min-width: 72px; }
 .inp .hold { touch-action: none; user-select: none; -webkit-user-select: none; }
 .inp .hold.on { background: #e11d48; border-color: #e11d48; color: #fff; }
+.inp .num { min-width: 42px; text-align: right; font-variant-numeric: tabular-nums; }
+.inp.two > span:first-child { min-width: 0; }
+.inp.two .grow { min-width: 44px; }
+.inp.two .num { min-width: 36px; }
+.mis-row { display: flex; flex-wrap: wrap; gap: 8px; }
 .wiring { margin: -4px 0 10px; font-size: 13.5px; color: var(--sub); line-height: 1.5; }
 .editor { position: relative; display: flex; height: clamp(240px, 42vh, 460px); margin-top: 10px; border-radius: 8px; overflow: hidden; background: #262624; border: 1px solid #3a3936; }
 .editor .gutter, .editor textarea { font: 13.5px/1.55 ui-monospace, "Cascadia Code", Consolas, "D2Coding", "Malgun Gothic", monospace; padding: 10px 0; margin: 0; }
@@ -523,6 +534,8 @@ details.about p { max-width: 720px; margin-top: 4px; }
 .ptip:empty { display: none; }
 .err .etype { font: 700 13px ui-monospace, Consolas, monospace; padding: 1px 6px; border-radius: 6px; background: #fee2e2; }
 .hint { margin: 8px 0 0; padding: 8px 12px; border-radius: 8px; background: #fffbeb; color: #92400e; font-size: 13.5px; line-height: 1.5; }
+.pi-lab .pal-a { gap: 5px; }
+.pi-lab .pal-a .chip { padding-left: 9px; padding-right: 9px; }
 .pi-lab .editor textarea { tab-size: 4; }
 .pi-lab details.why { margin-top: 10px; }
 .real-pi { margin-top: 12px; }
