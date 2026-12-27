@@ -16,6 +16,11 @@
         { href: 'ortho/match.html', label: '도면 보고 입체 찾기' }
       ] }
     ] },
+    { name: '발명', icon: 'bulb', groups: [
+      { name: '실습', items: [
+        { href: 'invent/patent.html', label: '특허 받기' }
+      ] }
+    ] },
     { name: '건설', icon: 'build', groups: [
       { name: '실습', items: [
         { href: 'construct/quake.html', label: '지진에 견디는 건물' },
@@ -65,6 +70,7 @@
   var PATHS = {
     home: 'M4 11 12 4l8 7v9h-5v-6H9v6H4z',
     cube: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9',
+    bulb: 'M9 17.5h6M10 20.5h4M12 3.5a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.4 1.1 2.2v1h5v-1c0-.8.4-1.6 1.1-2.2A6 6 0 0 0 12 3.5z',
     build: 'M5 21V5l8-2v18M13 9h6v12M3 21h18M8 8.5h2M8 12.5h2M8 16.5h2M16 13v.01M16 17v.01',
     bolt: 'M13 3 5 13.5h6L10 21l9-10.5h-6.5z',
     drone: 'M9.5 9.5h5v5h-5zM9.5 9.5 7.3 7.3M14.5 9.5l2.2-2.2M9.5 14.5l-2.2 2.2M14.5 14.5l2.2 2.2M8 5.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0M21 5.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0M8 18.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0M21 18.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0',

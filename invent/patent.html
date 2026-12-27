@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- 검색 -->
+<title>특허 받기 · 특허 요건과 출원 절차 게임 · 기술 실습실</title>
+<meta name="description" content="심사관이 되어 산업상 이용 가능성, 신규성, 진보성을 따져 보고, 발명가가 되어 선행 기술 조사부터 출원, 심사, 등록까지 해 보는 무료 게임형 실습입니다.">
+<link rel="canonical" href="https://xn--ok0b319a2qa.kr/invent/patent.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="기술 실습실">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="특허 받기 · 기술 실습실">
+<meta property="og:description" content="심사관이 되어 산업상 이용 가능성, 신규성, 진보성을 따져 보고, 발명가가 되어 선행 기술 조사부터 출원, 심사, 등록까지 해 보는 무료 게임형 실습입니다.">
+<meta property="og:url" content="https://xn--ok0b319a2qa.kr/invent/patent.html">
+<meta property="og:image" content="https://xn--ok0b319a2qa.kr/assets/og/patent.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://xn--ok0b319a2qa.kr/#site","name":"기술 실습실","alternateName":["기술실","기술실.kr"],"url":"https://xn--ok0b319a2qa.kr/","inLanguage":"ko"},{"@type":"LearningResource","@id":"https://xn--ok0b319a2qa.kr/invent/patent.html#work","name":"특허 받기","description":"심사관이 되어 산업상 이용 가능성, 신규성, 진보성을 따져 보고, 발명가가 되어 선행 기술 조사부터 출원, 심사, 등록까지 해 보는 무료 게임형 실습입니다.","url":"https://xn--ok0b319a2qa.kr/invent/patent.html","image":"https://xn--ok0b319a2qa.kr/assets/og/patent.jpg","inLanguage":"ko","learningResourceType":"가상 실습","educationalLevel":"중학교","teaches":"발명, 특허, 지식 재산권, 특허의 요건, 산업상 이용 가능성, 신규성, 진보성, 선행 기술 조사, 특허 출원 절차, 발명 설명서","isAccessibleForFree":true,"isPartOf":{"@id":"https://xn--ok0b319a2qa.kr/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"기술 실습실","item":"https://xn--ok0b319a2qa.kr/"},{"@type":"ListItem","position":2,"name":"특허 받기"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"특허를 받으려면 어떤 요건이 필요해요?","acceptedAnswer":{"@type":"Answer","text":"산업상 이용 가능성, 신규성, 진보성 세 가지가 필요해요. 어떤 발명이 요건에 맞는지는 심사관이 되어 직접 판단해 보세요."}},{"@type":"Question","name":"특허와 실용신안은 어떻게 달라요?","acceptedAnswer":{"@type":"Answer","text":"특허는 새로운 물건이나 방법을 만들어 낸 발명에 주는 권리이고, 실용신안은 있던 물건의 모양이나 구조를 쓰기 좋게 고친 것에 주는 권리예요."}},{"@type":"Question","name":"어떤 게임이 있어요?","acceptedAnswer":{"@type":"Answer","text":"도장 찍는 심사관 되기, 낱말로 비슷한 발명 찾아보기, 도면과 발명 설명서 만들기, 옆 회사보다 먼저 등록까지 가기가 있어요. 별을 모으면 발명가 등급이 올라가요."}}]}]}</script>
+<!-- /검색 -->
+<link rel="icon" type="image/svg+xml" href="../assets/icon.svg">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <div class="scrim"></div>
+  <main class="main">
+    <div class="lab-head">
+      <div class="page-h">
+        <h1>특허 받기</h1>
+        <p>심사관도 되고 발명가도 되어 특허 받는 길을 따라가요.</p>
+      </div>
+      <div class="seg wrap" id="mis"></div>
+    </div>
+    <div class="work quake bio patent" id="work">
+      <section class="panel">
+        <div class="ckt-box">
+          <canvas class="trk" id="field" aria-hidden="true"></canvas>
+          <div class="pt-deck" id="deck" aria-live="polite"></div>
+          <div class="goal-msg off" id="goal" role="status" title="눌러서 닫기"></div>
+        </div>
+      </section>
+
+      <div class="qk-side">
+      <section class="panel">
+        <div class="bio-rank" id="rank"></div>
+        <p class="mission" id="mission"></p>
+        <div id="ctl"></div>
+        <div class="row run-row">
+          <button class="btn primary" id="run" hidden></button>
+          <span class="spacer"></span>
+          <button class="btn sm" id="reset">처음으로</button>
+        </div>
+        <div class="rec-wrap" id="recWrap" hidden><table class="rec" id="rec"></table></div>
+      </section>
+      <section class="panel qk-learn" id="learn" aria-live="polite"></section>
+      </div>
+    </div>
+    <section class="panel qk-why">
+      <details class="why">
+        <summary>진짜 특허와 다른 점은?</summary>
+        <p>실습에 나오는 발명과 자료는 연습용으로 지어낸 것이에요. 진짜 특허 자료는 키프리스(KIPRIS) 누리집에서 누구나 찾아볼 수 있어요.</p>
+        <p>특허 일을 맡는 특허청은 2025년 10월에 지식재산처로 이름이 바뀌었어요. 교과서에는 특허청으로 나와요.</p>
+        <p>심사에 걸리는 시간은 발명마다 달라요. 먼저 알린 발명도 알린 날부터 1년 안에 출원하면서 그 사실을 적고 증명하면 새로운 발명으로 봐 줘요.</p>
+      </details>
+    </section>
+    <details class="why about">
+      <summary>특허, 더 알아보기</summary>
+      <h2>특허를 받으려면 어떤 요건이 필요해요?</h2>
+      <p>산업상 이용 가능성, 신규성, 진보성 세 가지가 필요해요. 어떤 발명이 요건에 맞는지는 심사관이 되어 직접 판단해 보세요.</p>
+      <h2>특허와 실용신안은 어떻게 달라요?</h2>
+      <p>특허는 새로운 물건이나 방법을 만들어 낸 발명에 주는 권리이고, 실용신안은 있던 물건의 모양이나 구조를 쓰기 좋게 고친 것에 주는 권리예요.</p>
+      <h2>어떤 게임이 있어요?</h2>
+      <p>도장 찍는 심사관 되기, 낱말로 비슷한 발명 찾아보기, 도면과 발명 설명서 만들기, 옆 회사보다 먼저 등록까지 가기가 있어요. 별을 모으면 발명가 등급이 올라가요.</p>
+    </details>
+  </main>
+</div>
+<script src="../assets/nav.js"></script>
+<script type="module" src="../assets/patent/lab.js"></script>
+</body>
+</html>
