@@ -2,6 +2,7 @@
    id와 미션 이름은 각 실습이 done(id, 미션)으로 보내는 값과 같아야 한다. 새 활동은 여기에 한 줄 추가한다. */
 export const ACTS = [
   { unit: '발명', id: 'scamper', href: 'invent/scamper.html', name: '스캠퍼 발명 공방', mis: [['change', '바꿔 보기'], ['guess', '무엇을 했을까'], ['three', '세 가지로 해결하기'], ['pick', '하나 고르기']] },
+  { unit: '발명', id: 'rope', href: 'invent/rope.html', name: '줄 없는 줄넘기 만들기', mis: [['find', '불편 찾기'], ['build', '조립하기'], ['tune', '돌려 보고 고치기'], ['rate', '평가하기']] },
   { unit: '발명', id: 'patent', href: 'invent/patent.html', name: '특허 받기', mis: [['exam', '심사관 되기'], ['search', '먼저 찾아보기'], ['doc', '설명서 만들기'], ['path', '등록까지 가기']] },
   { unit: '건설', id: 'quake', href: 'construct/quake.html', name: '지진에 견디는 건물', mis: [['sway', '높이와 흔들림'], ['weak', '약한 층'], ['three', '세 가지 방법'], ['design', '설계 도전']] },
   { unit: '건설', id: 'order', href: 'construct/order.html', name: '건물 짓는 순서', mis: [['order', '순서 맞추기'], ['wait', '콘크리트 굳히기'], ['plan', '공사 기간 줄이기']] },
