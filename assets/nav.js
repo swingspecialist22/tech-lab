@@ -27,7 +27,8 @@
       { name: '실습', items: [
         { href: 'construct/quake.html', label: '지진에 견디는 건물' },
         { href: 'construct/order.html', label: '건물 짓는 순서' },
-        { href: 'construct/road.html', label: '산 넘어 도로 내기' }
+        { href: 'construct/road.html', label: '산 넘어 도로 내기' },
+        { href: 'construct/city.html', label: '탄소 제로 도시 만들기' }
       ] }
     ] },
     { name: '에너지', icon: 'bolt', groups: [

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- 검색 -->
+<title>탄소 제로 도시 만들기 · 지속가능한 도시 설계 게임 · 기술 실습실</title>
+<meta name="description" content="버스 길을 긋고, 바람길을 열고, 빗물을 잡고, 숲과 태양광으로 탄소를 줄이며 지속가능한 도시를 설계하는 게임형 실습입니다.">
+<link rel="canonical" href="https://xn--ok0b319a2qa.kr/construct/city.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="기술 실습실">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="탄소 제로 도시 만들기 · 기술 실습실">
+<meta property="og:description" content="버스 길을 긋고, 바람길을 열고, 빗물을 잡고, 숲과 태양광으로 탄소를 줄이며 지속가능한 도시를 설계하는 게임형 실습입니다.">
+<meta property="og:url" content="https://xn--ok0b319a2qa.kr/construct/city.html">
+<meta property="og:image" content="https://xn--ok0b319a2qa.kr/assets/og/city.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://xn--ok0b319a2qa.kr/#site","name":"기술 실습실","alternateName":["기술실","기술실.kr"],"url":"https://xn--ok0b319a2qa.kr/","inLanguage":"ko"},{"@type":"LearningResource","@id":"https://xn--ok0b319a2qa.kr/construct/city.html#work","name":"탄소 제로 도시 만들기","description":"버스 길을 긋고, 바람길을 열고, 빗물을 잡고, 숲과 태양광으로 탄소를 줄이며 지속가능한 도시를 설계하는 게임형 실습입니다.","url":"https://xn--ok0b319a2qa.kr/construct/city.html","image":"https://xn--ok0b319a2qa.kr/assets/og/city.jpg","inLanguage":"ko","learningResourceType":"가상 실습","educationalLevel":"중학교","teaches":"지속가능한 도시, 탄소 제로 도시, 친환경 도시, 바람길, 빗물 정원, 건설 기술","isAccessibleForFree":true,"isPartOf":{"@id":"https://xn--ok0b319a2qa.kr/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"기술 실습실","item":"https://xn--ok0b319a2qa.kr/"},{"@type":"ListItem","position":2,"name":"탄소 제로 도시 만들기"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"지속가능한 도시가 뭐예요?","acceptedAnswer":{"@type":"Answer","text":"자원을 아껴 쓰고 환경을 지키면서 사람이 오래오래 쾌적하게 살 수 있는 도시예요. 독일 프라이부르크, 브라질 쿠리치바, 영국 베드제드가 잘 알려져 있어요."}},{"@type":"Question","name":"바람길이 뭐예요?","acceptedAnswer":{"@type":"Answer","text":"시원한 바람이 도시 안까지 들어오도록 높은 건물로 막지 않고 비워 둔 길이에요. 여름에 도시가 덜 뜨거워져요."}},{"@type":"Question","name":"어떤 게임이 있어요?","acceptedAnswer":{"@type":"Answer","text":"많은 사람이 타는 버스 길 긋기, 건물을 옮겨 바람길 열기, 빗물 정원으로 집 지키기, 코인을 아끼며 탄소 구름을 0으로 만들기가 있어요."}}]}]}</script>
+<!-- /검색 -->
+<link rel="icon" type="image/svg+xml" href="../assets/icon.svg">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <div class="scrim"></div>
+  <main class="main">
+    <div class="lab-head">
+      <div class="page-h">
+        <h1>탄소 제로 도시 만들기</h1>
+        <p>도시 설계사가 되어 살기 좋고 탄소가 적은 도시를 만들어요.</p>
+      </div>
+      <div class="seg wrap" id="mis"></div>
+    </div>
+    <div class="work quake bio city" id="work">
+      <section class="panel">
+        <div class="ckt-box">
+          <canvas class="trk swipe" id="field" aria-label="비스듬히 내려다본 도시 지도"></canvas>
+          <div class="qk-top"><span class="chip" id="phase"></span><button class="bio-ask" id="ask">방법</button></div>
+          <div class="goal-msg off" id="goal" role="status" title="눌러서 닫기"></div>
+        </div>
+      </section>
+
+      <div class="qk-side">
+      <section class="panel">
+        <div class="bio-rank" id="rank"></div>
+        <p class="mission" id="mission"></p>
+        <div id="ctl"></div>
+        <div class="row run-row">
+          <button class="btn primary" id="run" hidden></button>
+          <span class="spacer"></span>
+          <button class="btn sm" id="reset">처음으로</button>
+        </div>
+        <div class="rec-wrap" id="recWrap" hidden><table class="rec" id="rec"></table></div>
+      </section>
+      <section class="panel qk-learn" id="learn" aria-live="polite"></section>
+      </div>
+    </div>
+    <section class="panel qk-why">
+      <details class="why">
+        <summary>진짜 도시와 다른 점은?</summary>
+        <p>사람 수, 물의 양, 코인, 구름 개수는 견주어 보기 쉽게 정한 값이에요.</p>
+        <p>진짜 바람은 건물 옆으로 돌아가기도 하고, 이미 지은 아파트를 옮길 수도 없어요. 그래서 도시를 짓기 전에 바람과 물이 지나갈 길을 먼저 살펴 계획해요.</p>
+      </details>
+    </section>
+    <details class="why about">
+      <summary>지속가능한 도시, 더 알아보기</summary>
+      <h2>지속가능한 도시가 뭐예요?</h2>
+      <p>자원을 아껴 쓰고 환경을 지키면서 사람이 오래오래 쾌적하게 살 수 있는 도시예요. 독일 프라이부르크, 브라질 쿠리치바, 영국 베드제드가 잘 알려져 있어요.</p>
+      <h2>바람길이 뭐예요?</h2>
+      <p>시원한 바람이 도시 안까지 들어오도록 높은 건물로 막지 않고 비워 둔 길이에요. 여름에 도시가 덜 뜨거워져요.</p>
+      <h2>어떤 게임이 있어요?</h2>
+      <p>많은 사람이 타는 버스 길 긋기, 건물을 옮겨 바람길 열기, 빗물 정원으로 집 지키기, 코인을 아끼며 탄소 구름을 0으로 만들기가 있어요.</p>
+    </details>
+  </main>
+</div>
+<script src="../assets/nav.js"></script>
+<script type="module" src="../assets/city/lab.js"></script>
+</body>
+</html>
