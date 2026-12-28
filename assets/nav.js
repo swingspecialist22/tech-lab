@@ -18,6 +18,7 @@
     ] },
     { name: '발명', icon: 'bulb', groups: [
       { name: '실습', items: [
+        { href: 'invent/scamper.html', label: '스캠퍼 발명 공방' },
         { href: 'invent/patent.html', label: '특허 받기' }
       ] }
     ] },
