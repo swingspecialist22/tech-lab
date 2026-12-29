@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- 검색 -->
+<title>재료 공방 · 나무, 금속, 플라스틱 특징과 신소재 게임 · 기술 실습실</title>
+<meta name="description" content="나무, 금속, 플라스틱을 두드리고 물에 띄워 보며 특징을 알아내고, 알맞은 곳에 쓰고, 자르고 휘어 물건을 만들고, 신소재로 문제를 해결하는 게임형 실습입니다.">
+<link rel="canonical" href="https://xn--ok0b319a2qa.kr/material/lab.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="기술 실습실">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="재료 공방 · 기술 실습실">
+<meta property="og:description" content="나무, 금속, 플라스틱을 두드리고 물에 띄워 보며 특징을 알아내고, 알맞은 곳에 쓰고, 자르고 휘어 물건을 만들고, 신소재로 문제를 해결하는 게임형 실습입니다.">
+<meta property="og:url" content="https://xn--ok0b319a2qa.kr/material/lab.html">
+<meta property="og:image" content="https://xn--ok0b319a2qa.kr/assets/og/mat.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://xn--ok0b319a2qa.kr/#site","name":"기술 실습실","alternateName":["기술실","기술실.kr"],"url":"https://xn--ok0b319a2qa.kr/","inLanguage":"ko"},{"@type":"LearningResource","@id":"https://xn--ok0b319a2qa.kr/material/lab.html#work","name":"재료 공방","description":"나무, 금속, 플라스틱을 두드리고 물에 띄워 보며 특징을 알아내고, 알맞은 곳에 쓰고, 자르고 휘어 물건을 만들고, 신소재로 문제를 해결하는 게임형 실습입니다.","url":"https://xn--ok0b319a2qa.kr/material/lab.html","image":"https://xn--ok0b319a2qa.kr/assets/og/mat.jpg","inLanguage":"ko","learningResourceType":"가상 실습","educationalLevel":"중학교","teaches":"재료의 종류와 특성, 목재, 금속, 플라스틱, 신소재, 형상 기억 합금, 탄소 섬유, 제조 기술","isAccessibleForFree":true,"isPartOf":{"@id":"https://xn--ok0b319a2qa.kr/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"기술 실습실","item":"https://xn--ok0b319a2qa.kr/"},{"@type":"ListItem","position":2,"name":"재료 공방"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"물건을 만드는 재료에는 무엇이 있어요?","acceptedAnswer":{"@type":"Answer","text":"기술 시간에는 나무, 금속, 플라스틱을 많이 다뤄요. 재료마다 무게, 단단함, 열과 전기를 전하는 정도, 자르고 휘는 방법이 달라요."}},{"@type":"Question","name":"재료는 어떻게 골라요?","acceptedAnswer":{"@type":"Answer","text":"물건의 부분마다 어떤 일을 하는지 먼저 생각해요. 그다음 튼튼한지, 가벼운지, 물이나 열을 잘 견디는지, 다루기 쉬운지를 견주어 골라요."}},{"@type":"Question","name":"신소재가 뭐예요?","acceptedAnswer":{"@type":"Answer","text":"지금까지의 재료에 없던 새로운 특징을 가진 재료예요. 형상 기억 합금, 탄소 섬유, 파인 세라믹, 생분해 플라스틱, 아라미드 섬유 등이 있어요."}},{"@type":"Question","name":"어떤 게임이 있어요?","acceptedAnswer":{"@type":"Answer","text":"칠한 조각의 정체 알아맞히기, 물건의 부분마다 재료 고르기, 톱질하고 데워 휘어 휴대폰 거치대 만들기, 신소재로 부탁 해결하기가 있어요."}}]}]}</script>
+<!-- /검색 -->
+<link rel="icon" type="image/svg+xml" href="../assets/icon.svg">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <div class="scrim"></div>
+  <main class="main">
+    <div class="lab-head">
+      <div class="page-h">
+        <h1>재료 공방</h1>
+        <p>재료를 시험하고, 알맞은 곳에 쓰고, 직접 자르고 휘어 물건을 만들어요.</p>
+      </div>
+      <div class="seg wrap" id="mis"></div>
+    </div>
+    <div class="work quake bio mat" id="work">
+      <section class="panel">
+        <div class="ckt-box">
+          <canvas class="trk" id="field" aria-label="재료를 시험하고 물건을 만드는 공방 작업대"></canvas>
+          <div class="qk-top"><span class="chip" id="phase"></span><button class="bio-ask mt-re" id="replay" title="방금 본 장면 다시 보기" aria-label="방금 본 장면 다시 보기" hidden><i>↻</i><span>다시 보기</span></button>
+<button class="bio-ask" id="ask">방법</button>
+</div>
+          <div class="goal-msg off" id="goal" role="status" title="눌러서 닫기"></div>
+        </div>
+      </section>
+
+      <div class="qk-side">
+      <section class="panel">
+        <div class="bio-rank" id="rank"></div>
+        <p class="mission" id="mission"></p>
+        <div id="ctl"></div>
+        <div class="row run-row">
+          <button class="btn primary" id="run" hidden></button>
+          <span class="spacer"></span>
+          <button class="btn sm" id="reset">처음으로</button>
+        </div>
+        <div class="rec-wrap" id="recWrap" hidden><table class="rec" id="rec"></table></div>
+      </section>
+      <section class="panel qk-learn" id="learn" aria-live="polite"></section>
+      </div>
+    </div>
+    <section class="panel qk-why">
+      <details class="why">
+        <summary>진짜 공방과 다른 점은?</summary>
+        <p>같은 나무나 플라스틱도 종류가 많아서 결과가 달라요. 물에 가라앉는 플라스틱도 있고, 데워도 휘지 않는 플라스틱도 있어요. 여기서는 물에 뜨고 데우면 휘는 플라스틱을 썼어요.</p>
+        <p>완성도와 걸리는 시간은 연습하기 쉽게 정한 값이에요. 진짜로 톱질하거나 플라스틱을 데울 때는 꼭 선생님과 함께하세요.</p>
+      </details>
+    </section>
+    <details class="why about">
+      <summary>재료의 종류와 특징, 더 알아보기</summary>
+      <h2>물건을 만드는 재료에는 무엇이 있어요?</h2>
+      <p>기술 시간에는 나무, 금속, 플라스틱을 많이 다뤄요. 재료마다 무게, 단단함, 열과 전기를 전하는 정도, 자르고 휘는 방법이 달라요.</p>
+      <h2>재료는 어떻게 골라요?</h2>
+      <p>물건의 부분마다 어떤 일을 하는지 먼저 생각해요. 그다음 튼튼한지, 가벼운지, 물이나 열을 잘 견디는지, 다루기 쉬운지를 견주어 골라요.</p>
+      <h2>신소재가 뭐예요?</h2>
+      <p>지금까지의 재료에 없던 새로운 특징을 가진 재료예요. 형상 기억 합금, 탄소 섬유, 파인 세라믹, 생분해 플라스틱, 아라미드 섬유 등이 있어요.</p>
+      <h2>어떤 게임이 있어요?</h2>
+      <p>칠한 조각의 정체 알아맞히기, 물건의 부분마다 재료 고르기, 톱질하고 데워 휘어 휴대폰 거치대 만들기, 신소재로 부탁 해결하기가 있어요.</p>
+    </details>
+  </main>
+</div>
+<script src="../assets/nav.js"></script>
+<script type="module" src="../assets/mat/lab.js"></script>
+</body>
+</html>
