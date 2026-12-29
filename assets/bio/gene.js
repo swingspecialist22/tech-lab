@@ -125,3 +125,21 @@ export function afterSvg(j, t) {
   });
   s += tx(350, 38, j.kind === 'mush' ? '썰어서 하루 둔 뒤' : j.kind === 'wheat' ? '흰가루병이 돌 때' : '커피 한 잔에 든 카페인', 20, '#33332f'); return s;
 }
+
+/* ---------- 안내 창(guide.js)에 넣는 그림. 물음표는 답을 알려 주지 않으려고 쓴다 ---------- */
+const frame = (h, s) => `<svg viewBox="0 0 700 ${h}" aria-hidden="true"><rect width="700" height="${h}" fill="#f7f5ee"/><g font-family="Pretendard, 'Malgun Gothic', sans-serif">${s}</g></svg>`;
+const arrow = (x, y) => `<path d="M${x} ${y}h52m-20 -18l20 18l-20 18" fill="none" stroke="#bf5029" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`;
+const germ = (x, y, k, col, e) => `<g transform="translate(${x} ${y}) scale(${k})"><rect x="-92" y="-56" width="184" height="112" rx="56" fill="#dff3e4" stroke="#6fb285" stroke-width="6"/><ellipse rx="50" ry="30" fill="none" stroke="#8fcaa2" stroke-width="15"/><path d="M-24 -26.500A50 30 0 0 1 24 -26.500" fill="none" stroke="${col}" stroke-width="19"/>${e ? tx(0, 14, e, 34) : ''}</g>`;
+const bottle = (x, y, k, e) => `<g transform="translate(${x} ${y}) scale(${k})"><rect x="-20" y="-150" width="40" height="28" rx="6" fill="#bf5029"/><rect x="-44" y="-126" width="88" height="126" rx="18" fill="#fff" stroke="#7b98a0" stroke-width="5"/>${tx(0, -42, e, 54)}</g>`;
+const quiz = (x, y, r = 30) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="#bf5029" stroke-width="5"/>${tx(x, y + r * .42, '?', r * 1.25, '#bf5029')}`;
+export const ART = {
+  move: o => frame(400, `<rect x="38" y="154" width="170" height="92" rx="10" fill="${o.col}" stroke="#8a8576" stroke-width="4"/>${tx(123, 219, o.emo, 54)}${tx(123, 128, '설계도 조각', 30)}${arrow(226, 200)}${germ(392, 200, 1.08, o.col, '')}${tx(392, 122, '대장균', 30)}${arrow(508, 200)}${bottle(630, 266, .95, o.emo)}${tx(630, 312, '약', 30)}`),
+  pick: o => frame(400, `<rect x="40" y="66" width="620" height="92" rx="8" fill="#dfe5ea"/><rect x="250" y="66" width="200" height="92" fill="${o.col}"/>${tx(350, 130, o.emo, 52)}<path d="M205 54v116M495 54v116" stroke="#bf5029" stroke-width="5" stroke-dasharray="11 9"/>${quiz(205, 112)}${quiz(495, 112)}${tx(92, 53, '✂️', 44)}<path d="M205 176C205 236 330 226 342 262M495 176C495 236 370 226 358 262" fill="none" stroke="#c9c5b6" stroke-width="5" stroke-dasharray="11 9"/><rect x="180" y="272" width="340" height="82" rx="8" fill="#a9d8b8"/><path d="M350 262v104" stroke="#bf5029" stroke-width="5" stroke-dasharray="11 9"/>${quiz(350, 313)}${tx(610, 326, '고리', 32)}`),
+  fit: o => frame(400, `${germ(350, 210, 2.5, o.col, '')}${tx(350, 224, '딱!', 50, '#15803d')}${tx(108, 84, '✨', 52)}${tx(596, 346, '✨', 52)}`),
+  brew: o => `<svg viewBox="0 84 700 400" aria-hidden="true"><g font-family="Pretendard, 'Malgun Gothic', sans-serif">${brewSvg(o, 2.8)}</g></svg>`,
+  made: o => frame(400, `${bottle(350, 322, 1.75, o.emo)}${bottle(172, 330, 1.2, o.emo)}${bottle(528, 330, 1.2, o.emo)}${tx(82, 96, '✨', 48)}${tx(620, 96, '✨', 48)}`),
+  board: (q, o) => frame(504, spliceSvg(q, o, null).replace(/(ct|cr)(\d)/g, 'g$1$2')), // 화면의 그림과 이름이 겹치지 않게
+  find: () => { const row = (y, a) => a.map((k, i) => tile(k, 106 + i * 82, y, 72)).join(''); return frame(400, `<rect x="62" y="58" width="576" height="104" rx="18" fill="#fff" stroke="#e3dfd2" stroke-width="4"/>${row(74, ['sq', 'tri', 'cir', 'zig', 'sq', 'tri'])}<rect x="178" y="46" width="256" height="128" rx="28" fill="#8b5cf6" opacity=".22" stroke="#7c3aed" stroke-width="5"/>${tx(306, 44, '✂️', 48)}<path d="M306 262v-66m-20 20l20 -20l20 20" fill="none" stroke="#7c3aed" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><rect x="88" y="272" width="440" height="102" rx="26" fill="#efe7ff" stroke="#8b5cf6" stroke-width="4"/>${tx(140, 333, '길잡이', 28, '#6d28d9')}${['tri', 'cir', 'zig'].map((k, i) => tile(k, 206 + i * 82, 287, 72)).join('')}`); },
+  rows: (q, v = {}) => frame(460, crisprSvg(q, v)),
+  grow: (j, t) => frame(410, afterSvg(j, t))
+};

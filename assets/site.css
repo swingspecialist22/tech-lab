@@ -1207,3 +1207,5 @@ html:has(.patent) { scrollbar-gutter: stable; }
 .ct-hint { display: none; margin: 7px 0 0; color: var(--sub); font-size: 13.5px; } .ct-hint:empty { display: none !important; }
 @container (max-width: 760px) { .ct-tool.five { grid-template-columns: repeat(5, 1fr); } .ct-tool.five button { flex-direction: column; gap: 2px; padding: 7px 3px 6px; text-align: center; } .ct-tool.five b { font-size: 13.5px; } .ct-tool.five small { display: none; } .ct-tool.five em { font-size: 13px; } .ct-hint { display: block; } }
 @container (max-width: 480px) { .ct-tool.five { grid-template-columns: repeat(6, 1fr); } .ct-tool.five button { grid-column: span 2; } .ct-tool.five button:nth-child(n + 4) { grid-column: span 3; } }
+/* 유전자 가위: 방법 단추가 첫 줄을 가리지 않게 아래로 */
+.work.bio.snip .qk-top { top: auto; bottom: 10px; }

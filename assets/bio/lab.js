@@ -6,7 +6,7 @@ import { $, clamp, makePage } from '../construct/page.js';
 import { guide, guideWhenFree, guiding } from '../guide.js';
 import { W, H, DONOR, STEP, cloneGame, starOf, drawCell, art } from './cell.js';
 import { faceIcon } from './sheep.js';
-import { SH, ORDERS, JOBS, PICK, icon, makeSplice, judge, spliceSvg, spliceDone, brewSvg, makeCrispr, hits, tileAt, crisprSvg, afterSvg } from './gene.js';
+import { SH, ORDERS, JOBS, PICK, icon, makeSplice, judge, spliceSvg, spliceDone, brewSvg, makeCrispr, hits, tileAt, crisprSvg, afterSvg, ART } from './gene.js';
 import { TECH, LIMIT, COUNT, NEED, deal } from './quest.js';
 
 const MISSIONS = [
@@ -29,14 +29,14 @@ const G = cloneGame({
 /* ---------- 틀 ---------- */
 const page = makePage({
   prefix: 'bio', missions: MISSIONS, aspect: .72, single: w => (w > 560 ? .6 : .76),
-  enter(k) { start(k); }, reset(k) { if (k === 'clone') seen.clear(); start(k); }, draw
+  enter(k) { start(k); }, reset(k) { (MINE[k] || []).forEach(s => seen.delete(s)); start(k); }, draw
 });
 store = page.store;
 const { say, solve } = page, tip = m => say('💡 ' + m), key = () => page.key();
 function start(k) {
   G.stop(); G.donor = null; S = K = E = null; $('phase').textContent = '';
   if (k === 'recomb') splice(0, 0); if (k === 'crispr') crispr(0, 0); if (k === 'quest') E = { stage: 'idle', i: 0, score: 0, combo: 0, ok: 0, left: LIMIT };
-  $('ask').hidden = k !== 'clone'; held = false; work.classList.toggle('cell', k === 'clone');
+  $('ask').hidden = k === 'quest'; held = false; work.classList.toggle('cell', k === 'clone'); work.classList.toggle('snip', k === 'crispr');
   svg.style.display = k === 'recomb' || k === 'crispr' ? 'block' : ''; deck.hidden = k !== 'quest'; cv.style.cursor = ''; rank(); view(); if (k === 'quest') card();
 }
 function award(k, n) { const s = store.get('star', {}); if (n > (s[k] || 0)) { s[k] = n; store.set('star', s); } rank(true); }
@@ -82,7 +82,7 @@ ctl.addEventListener('click', e => {
   if (d.z) { S.sel = d.z; S.cut = null; say(''); paint(); view(); } if (d.t) answer(d.t);
 });
 
-/* ---------- ① 핵이식: 단계마다 안내 창 ----------
+/* ---------- ①②③ 단계마다 안내 창 ----------
    방금 한 일과 이제 할 일을 한 번씩 보여 준다. 본 것은 다시 띄우지 않고 판의 ‘방법’ 단추로 연다(처음으로를 누르면 다시) */
 const who = () => DONOR[G.donor || 'white'].name;
 const TALK = {
@@ -90,15 +90,24 @@ const TALK = {
   out: () => ({ did: { t: '난자와 세포를 준비했어요!', p: `왼쪽은 검은 얼굴 양의 난자, 오른쪽은 ${who()}의 세포예요.`, art: art('ready', G.donor) }, next: { t: '1. 난자의 핵 빼기', p: '파란 핵에 바늘 끝을 대고 초록 원이 다 찰 때까지 기다려요. 빨리 움직이면 난자가 상해요.', art: art('out', G.donor) } }),
   in: () => ({ did: { t: '난자의 핵을 뺐어요!', p: '이제 이 난자에는 설계도가 없어요.', art: art('empty', G.donor) }, next: { t: '2. 새 핵 넣기', p: `바늘에 ${who()}의 핵을 담았어요. 가운데 점선 원에 바늘 끝을 대고 기다려요.`, art: art('in', G.donor) } }),
   zap: () => ({ did: { t: '새 핵을 넣었어요!', p: `난자의 설계도가 ${who()}의 것으로 바뀌었어요.`, art: art('neo', G.donor) }, next: { t: '3. 전기로 깨우기', p: '전기를 주면 난자가 자라기 시작해요. 표시가 초록 칸에 올 때 전기 주기를 눌러요.', art: art('zap', G.donor) } }),
-  ready: () => ({ did: { t: '난자가 깨어나 자랐어요!', p: '하나였던 세포가 16개로 늘었어요.', art: art('cells', G.donor) }, next: { t: '4. 어미 양에게 옮기기', p: '검은 얼굴 어미 양의 배 속에서 자라게 해요. 어떤 새끼가 태어날까요?', art: art('mother', G.donor) }, btn: '어미 양에게 옮기기 ▶' })
+  ready: () => ({ did: { t: '난자가 깨어나 자랐어요!', p: '하나였던 세포가 16개로 늘었어요.', art: art('cells', G.donor) }, next: { t: '4. 어미 양에게 옮기기', p: '검은 얼굴 어미 양의 배 속에서 자라게 해요. 어떤 새끼가 태어날까요?', art: art('mother', G.donor) }, btn: '어미 양에게 옮기기 ▶' }),
+  r0: () => ({ did: { tag: '유전자 재조합이 뭐예요?', t: '설계도 조각을 옮겨 끼우는 기술', p: '대장균에 사람의 설계도 조각을 끼우면, 대장균이 약을 대신 만들어 줘요.', art: ART.move(ORDERS[0]) }, next: { t: '알맞은 가위를 골라요', p: '조각의 양쪽과 아래 고리에 모두 있는 모양을 찾아요. 그 모양 가위를 고르고 자르기를 눌러요.', art: ART.pick(ORDERS[0]) }, btn: '고르러 가기 ▶' }),
+  brew: () => ({ did: { t: '조각을 고리에 끼웠어요!', p: '같은 가위로 잘라서 끝 모양이 딱 맞아요.', art: ART.fit(ORDERS[S.r]) }, next: { t: '대장균 공장 돌리기', p: `대장균이 늘어나면서 ${ORDERS[S.r].gene}을 만들어요. 병에 담길 때까지 지켜봐요.`, art: ART.brew(ORDERS[S.r]) }, btn: '공장 돌리기 ▶' }),
+  r1: () => ({ did: { t: '인슐린을 만들었어요!', p: '당뇨병이 있는 사람에게 꼭 필요한 약이에요.', art: ART.made(ORDERS[0]) }, next: { t: '이번 의뢰는 성장 호르몬', p: '조각 가운데에도 모양이 있어요. 조각이 망가지지 않게 가위를 골라요.', art: ART.board(S.q, ORDERS[1]) } }),
+  r2: () => ({ did: { t: '성장 호르몬을 만들었어요!', p: '키가 잘 자라지 않을 때 쓰는 약이에요.', art: ART.made(ORDERS[1]) }, next: { t: '마지막 의뢰는 치즈 효소', p: '고리도 잘 살펴보세요. 같은 모양이 둘이면 두 곳이 모두 잘려요.', art: ART.board(S.q, ORDERS[2]) } }),
+  c0: () => ({ did: { tag: '유전자 가위가 뭐예요?', t: '원하는 곳만 찾아 자르는 기술', p: '길잡이에 모양 세 개를 알려 주면, 가위가 똑같은 곳을 찾아가 잘라요.', art: ART.find() }, next: { t: '자를 모양 세 개를 골라요', p: '‘갈색으로 변해요’ 줄만 잘라야 해요. 다른 줄에는 없는 모양 세 개를 누르고 가위를 보내요.', art: ART.rows(K.q) }, btn: '고르러 가기 ▶' }),
+  grow: () => ({ did: { t: '원하는 줄만 잘랐어요!', p: '다른 줄은 그대로 남아 있어요.', art: ART.rows(K.q, { sel: K.sel, cuts: K.cuts }) }, next: { t: '길러서 비교해요', p: '보통 버섯과 새로 만든 버섯을 썰어서 하루 둔 뒤 견주어 봐요.', art: ART.grow(JOBS[K.r], 0) }, btn: '길러 보기 ▶' }),
+  c1: () => ({ did: { t: '갈색으로 변하지 않아요!', p: '새로 만든 버섯은 썰어 두어도 하얀 그대로예요.', art: ART.grow(JOBS[0], 2.9) }, next: { t: '이번에는 병에 강한 밀', p: '어느 줄을 잘라야 할지 먼저 찾아요. 그다음 그 줄에만 있는 모양 세 개를 골라요.', art: ART.rows(K.q) } }),
+  c2: () => ({ did: { t: '흰가루병을 이겨 냈어요!', p: '새로 만든 밀은 병이 돌아도 깨끗해요.', art: ART.grow(JOBS[1], 2.9) }, next: { t: '마지막은 카페인이 적은 커피', p: '줄이 네 개로 늘었어요. 가위를 보내기 전에 다른 줄도 꼭 살펴봐요.', art: ART.rows(K.q) } })
 };
-const PAGE = { pick: 'pick', out: 'out', pull: 'out', in: 'in', pull2: 'in', zap: 'zap' };
+const PAGE = { pick: 'pick', out: 'out', pull: 'out', in: 'in', pull2: 'in', zap: 'zap' }, MINE = { clone: ['pick', 'out', 'in', 'zap', 'ready'], recomb: ['r0', 'brew', 'r1', 'r2'], crispr: ['c0', 'grow', 'c1', 'c2'] };
+const now = () => ({ clone: () => PAGE[G.step], recomb: () => S && S.stage === 'cut' && 'r' + S.r, crispr: () => K && K.stage === 'pick' && 'c' + K.r, quest: () => '' })[key()](); // 지금 단계의 안내
 function teach(s) {
   const end = () => { if (s === 'ready') G.carry(); }; if (seen.has(s)) return end();
-  if (s === 'pick') return guideWhenFree(() => { seen.add(s); return TALK.pick(); }, () => key() === 'clone' && G.step === 'pick' && !seen.has(s));
+  if (s === 'pick' || s === 'r0' || s === 'c0') return guideWhenFree(() => { seen.add(s); return TALK[s](); }, () => now() === s && !seen.has(s));
   seen.add(s); held = false; guide(TALK[s](), end);
 }
-$('ask').addEventListener('click', () => { const s = PAGE[G.step]; if (s) { held = false; guide(TALK[s]()); } });
+$('ask').addEventListener('click', () => { const s = now(); if (s) { held = false; guide(TALK[s]()); } });
 
 /* ---------- ① 핵이식: 바늘 움직이기 ---------- */
 const local = e => { const r = cv.getBoundingClientRect(), s = Math.min(r.width / W, r.height / H); return { x: (e.clientX - r.left - (r.width - W * s) / 2) / s, y: (e.clientY - r.top - (r.height - H * s) / 2) / s, s }; };
@@ -119,11 +128,11 @@ addEventListener('keydown', e => {
 });
 
 /* ---------- ② 유전자 재조합 ---------- */
-function splice(r, miss) { S = { r, miss, q: makeSplice(r), sel: '', cut: null, stage: 'cut', t: 0 }; paint(); view(); }
+function splice(r, miss) { S = { r, miss, q: makeSplice(r), sel: '', cut: null, stage: 'cut', t: 0 }; paint(); view(); teach('r' + r); }
 function doCut() { if (!S.sel) return tip('가위를 먼저 골라요.'); S.cut = judge(S.q, S.sel); S.t = 0; S.stage = 'move'; view(); }
 function spliceStep(dt) {
   const was = S.t; S.t += dt;
-  if (S.stage === 'move') { paint(); if (was < .7 && S.t >= .7) view(); if (!spliceDone(S.cut, S.t)) return; if (S.cut.why) { S.miss++; S.stage = 'cut'; tip(S.cut.why); } else { S.stage = 'brew'; S.t = 0; } return view(); }
+  if (S.stage === 'move') { paint(); if (was < .7 && S.t >= .7) view(); if (!spliceDone(S.cut, S.t)) return; if (S.cut.why) { S.miss++; S.stage = 'cut'; tip(S.cut.why); } else { S.stage = 'brew'; S.t = 0; teach('brew'); } return view(); }
   if (S.t < 6) svg.innerHTML = brewSvg(ORDERS[S.r], S.t); if (was < 2 && S.t >= 2) view();
   if (S.stage !== 'brew' || S.t < 4.6) return; S.stage = 'done'; view();
   if (S.r < 2) return say(`${S.r + 1}번 의뢰를 해냈어요! 다음 의뢰로 가요.`, 'ok'); const m = S.miss, n = m ? (m < 3 ? 2 : 1) : 3;
@@ -131,7 +140,7 @@ function spliceStep(dt) {
 }
 
 /* ---------- ③ 유전자 가위 ---------- */
-function crispr(r, miss) { K = { r, miss, q: makeCrispr(r), sel: null, stage: 'pick', cuts: null, scan: null, t: 0 }; paint(); view(); }
+function crispr(r, miss) { K = { r, miss, q: makeCrispr(r), sel: null, stage: 'pick', cuts: null, scan: null, t: 0 }; paint(); view(); teach('c' + r); }
 let hold = false;
 function grab(e, down) {
   if (key() !== 'crispr' || K.stage !== 'pick') return; const m = svg.getScreenCTM(); if (!m) return; const p = tileAt(K.q, (e.clientX - m.e) / m.a, (e.clientY - m.f) / m.d); if (down) hold = !!p; if (!hold || !p) return;
@@ -151,7 +160,7 @@ function crisprStep(dt) {
     if (off.length || !all[K.q.t].length) { K.miss++; K.stage = 'pick'; view(); return tip(all[K.q.t].length ? `‘${off.join('’, ‘')}’ 줄까지 잘렸어요. 그 줄에도 같은 모양이 있어요.` : `‘${K.q.rows[K.q.t].name}’ 줄을 잘라야 해요.`); }
     K.stage = 'after'; K.t = 0; return view();
   }
-  if (K.t < .9) return; const t = K.t - .9; svg.innerHTML = afterSvg(JOBS[K.r], t); if (t < 2.9) return; K.stage = 'done'; view();
+  if (K.t < .9) return; if (!seen.has('grow')) return teach('grow'); const t = K.t - .9; svg.innerHTML = afterSvg(JOBS[K.r], t); if (t < 2.9) return; K.stage = 'done'; view();
   if (K.r < 2) return say(`${K.r + 1}번 의뢰를 해냈어요! 다음 의뢰로 가요.`, 'ok'); const m = K.miss, s = m ? (m < 3 ? 2 : 1) : 3;
   solve(`원하는 곳만 잘랐어요! 🎉 ${stars(s)}`, m ? `엉뚱한 곳을 ${m}번 잘랐어요.` : '한 번도 잘못 자르지 않았어요.'); award('crispr', s);
 }
@@ -185,8 +194,8 @@ function dash(a) { const t = a.map(x => x[0]).join(); if (t !== dk) { dk = t; $(
 function draw(dt) {
   const k = key();
   if (k === 'clone') { G.touch = touch.matches; G.small = cv.clientWidth < 480; G.wait = held || guiding() ? '' : touch.matches ? '화면을 밀면 바늘이 움직여요' : '바늘 끝을 잡아요'; G.update(guiding() ? 0 : dt); $('ask').hidden = !(G.needle() || G.step === 'pick' || G.step === 'zap'); drawCell(g, cv.width, cv.height, G); const p = Math.ceil(G.life); dash([['난자 상태', G.step === 'pick' ? '100%' : p + '%'], ['예상 별', G.step === 'pick' ? '★★★' : p ? stars(starOf(p)) : '☆☆☆'], ['난자', '검은 얼굴 양'], ['넣을 핵', DONOR[G.donor] ? DONOR[G.donor].name : '-']]); cv.style.cursor = G.needle() && held ? 'none' : ''; return; }
-  if (k === 'recomb') { if (S.stage !== 'cut') spliceStep(dt); dash([['의뢰', `${S.r + 1} / 3`], ['잘못 고른 가위', S.miss + '번']]); return; }
-  if (k === 'crispr') { if (K.stage === 'scan' || K.stage === 'after') crisprStep(dt); dash([['의뢰', `${K.r + 1} / 3`], ['잘못 자른 횟수', K.miss + '번']]); return; }
+  if (k === 'recomb') { if (S.stage !== 'cut') spliceStep(guiding() ? 0 : dt); $('ask').hidden = S.stage !== 'cut'; dash([['의뢰', `${S.r + 1} / 3`], ['잘못 고른 가위', S.miss + '번']]); return; }
+  if (k === 'crispr') { if (K.stage === 'scan' || K.stage === 'after') crisprStep(guiding() ? 0 : dt); $('ask').hidden = K.stage !== 'pick'; dash([['의뢰', `${K.r + 1} / 3`], ['잘못 자른 횟수', K.miss + '번']]); return; }
   questStep(dt); dash([['점수', E.score + '점'], ['이어서 맞힘', E.combo + '번'], ['맞힌 의뢰', E.ok + '개'], ['남은 의뢰', E.stage === 'idle' ? COUNT + '개' : Math.max(0, COUNT - E.i - (E.stage === 'show' ? 1 : 0)) + '개']]);
 }
 page.start();
