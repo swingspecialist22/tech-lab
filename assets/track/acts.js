@@ -9,6 +9,7 @@ export const ACTS = [
   { unit: '건설', id: 'order', href: 'construct/order.html', name: '건물 짓는 순서', mis: [['order', '순서 맞추기'], ['wait', '콘크리트 굳히기'], ['plan', '공사 기간 줄이기']] },
   { unit: '건설', id: 'road', href: 'construct/road.html', name: '산 넘어 도로 내기', mis: [['slope', '길 잇기'], ['soil', '흙 맞추기'], ['cost', '터널과 다리']] },
   { unit: '건설', id: 'city', href: 'construct/city.html', name: '탄소 제로 도시 만들기', mis: [['bus', '버스 길 내기'], ['wind', '바람길 열기'], ['rain', '빗물 잡기'], ['zero', '탄소 제로 도시']] },
+  { unit: '건설', id: 'sea', href: 'construct/sea.html', name: '해저 터널 뚫기', mis: [['probe', '바다 밑 살피기'], ['drill', '굴착기 몰기'], ['meet', '가운데서 만나기'], ['safe', '대피 훈련']] },
   { unit: '에너지', id: 'town', href: 'energy/town.html', name: '우리 마을 전기 만들기', mis: [['s1', '1단계 맑은 날'], ['s2', '2단계 흐린 날까지'], ['s3', '3단계 바람 없는 날까지']] },
   { unit: '에너지', id: 'solar', href: 'energy/solar.html', name: '태양광 패널 실험', mis: [['dir', '방향 찾기'], ['spring', '봄·가을 각도'], ['summer', '여름 각도'], ['winter', '겨울 각도']] },
   { unit: '에너지', id: 'wind', href: 'energy/wind.html', name: '풍력 발전기 실험', mis: [['wind', '바람 세기'], ['len', '날개 길이'], ['pitch', '날개 각도'], ['h', '탑 높이']] },
@@ -22,7 +23,8 @@ export const ACTS = [
   { unit: '아두이노', id: 'robot', href: 'arduino/robot.html', name: '라인 트레이서 로봇', mis: [['go', '앞으로 가서 멈추기'], ['stop', '정지선에서 멈추기'], ['oval', '선 따라 한 바퀴'], ['curvy', '구불구불 길'], ['stopbar', '정지선 지키기']] },
   { unit: '아두이노', id: 'farm', href: 'arduino/farm.html', name: '스마트팜', mis: [['water', '물 주기'], ['fan', '더우면 환풍기'], ['light', '흐린 날 조명'], ['all', '스마트팜 완성']] },
   { unit: '라즈베리파이', id: 'rpi', href: 'rpi/lab.html', name: '파이썬으로 부품 제어', mis: [['blink', 'LED 깜빡이기'], ['button', '버튼'], ['traffic', '신호등'], ['dim', 'LED 밝기'], ['bell', '초인종'], ['melody', '도레미'], ['servo', '서보 모터'], ['dist', '거리 재기'], ['park', '후방 감지기'], ['porch', '자동 현관등'], ['window', '온실 창문']] },
-  { unit: '라즈베리파이', id: 'rover', href: 'rpi/rover.html', name: 'AI 자율주행 로봇', mis: [['send', '명령 보내기'], ['sense', '거리 받기'], ['card', 'AI 카드 조종'], ['auto', '자율주행']] }
+  { unit: '라즈베리파이', id: 'rover', href: 'rpi/rover.html', name: 'AI 자율주행 로봇', mis: [['send', '명령 보내기'], ['sense', '거리 받기'], ['card', 'AI 카드 조종'], ['auto', '자율주행']] },
+  { unit: '융합 기술', id: 'mars', href: 'fusion/mars.html', name: '화성 기지 살아남기', mis: [['rover', '탐사차 보내기'], ['site', '기지 자리 찾기'], ['loop', '돌려 쓰기 잇기'], ['storm', '먼지 폭풍 버티기']] }
 ];
 export const UNITS = [...new Set(ACTS.map(a => a.unit))];
 export const known = id => ACTS.some(a => a.mis.some(m => a.id + '.' + m[0] === id));

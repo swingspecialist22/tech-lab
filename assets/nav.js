@@ -33,7 +33,8 @@
         { href: 'construct/quake.html', label: '지진에 견디는 건물' },
         { href: 'construct/order.html', label: '건물 짓는 순서' },
         { href: 'construct/road.html', label: '산 넘어 도로 내기' },
-        { href: 'construct/city.html', label: '탄소 제로 도시 만들기' }
+        { href: 'construct/city.html', label: '탄소 제로 도시 만들기' },
+        { href: 'construct/sea.html', label: '해저 터널 뚫기' }
       ] }
     ] },
     { name: '에너지', icon: 'bolt', groups: [
@@ -73,6 +74,11 @@
         { href: 'rpi/ai.html', label: 'AI 카메라 프로젝트' },
         { href: 'rpi/rover.html', label: 'AI 자율주행 로봇' }
       ] }
+    ] },
+    { name: '융합 기술', icon: 'rocket', groups: [
+      { name: '실습', items: [
+        { href: 'fusion/mars.html', label: '화성 기지 살아남기' }
+      ] }
     ] }
   ];
 
@@ -88,6 +94,7 @@
     dna: 'M7 3c0 6 10 6 10 12 0 2.5-1.5 4.5-3.5 6M17 3c0 6-10 6-10 12 0 2.5 1.5 4.5 3.5 6M8.3 6h7.4M8.3 17.5h7.4M10 9h4M10 14.5h4',
     plug: 'M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4',
     cpu: 'M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4',
+    rocket: 'M12 3c3.2 2.3 4.6 5.6 4.6 9.2L15 15.5H9l-1.6-3.3C7.4 8.6 8.8 5.3 12 3zM13.5 9.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0M7.6 12.5 5 15.5V19l4-2M16.4 12.5 19 15.5V19l-4-2M12 18.5V21',
     side: 'M6 5h12a2.5 2.5 0 0 1 2.5 2.5v9A2.5 2.5 0 0 1 18 19H6a2.5 2.5 0 0 1-2.5-2.5v-9A2.5 2.5 0 0 1 6 5zM7.5 9v6',
     back: 'M14.5 5.5 8 12l6.5 6.5',
     next: 'M9.5 5.5 16 12l-6.5 6.5',

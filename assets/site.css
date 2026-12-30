@@ -96,6 +96,7 @@ svg.ico { display: block; width: 20px; height: 20px; flex: none; }
 .nav a { margin: 1px 0; text-decoration: none; }
 .nu-body a { font-weight: 400; color: #45433e; }
 .nav a.on { background: var(--on); color: var(--ink); font-weight: 500; }
+@media (max-height: 760px) and (min-width: 901px) { .nav a, .nu summary { padding-block: 6px; } }
 .nav .num { display: none; }
 
 .main { flex: 1; min-width: 0; padding: 16px 28px 48px; container-type: inline-size; }
@@ -1277,3 +1278,17 @@ html:has(.patent) { scrollbar-gutter: stable; }
 .work.taxi #ctl.done :is(.md-how, .md-l, .tx-pen, .tx-pos, .tx-key, .tx-ord button) { display: none; } /* 다 끝나면 배운 내용이 한 화면에 들어오게 */
 .work.taxi .md-big { display: flex; align-items: center; justify-content: center; gap: 9px; margin: 0; padding: 8px 10px; } .work.taxi .md-big .btn { margin-left: auto; } .work.taxi #ctl.done .md-big .btn { display: none; }
 .tx-shot { display: block; width: 100%; max-width: 400px; height: auto; margin-top: 8px; border-radius: 10px; }
+
+/* ---------- 건설 › 해저 터널 뚫기, 융합 기술 › 화성 기지 (택시 회사와 같은 틀, 다른 것만) ---------- */
+.se-key { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 11px 0 0; font-size: 14px; font-weight: 600; } .se-key span { display: flex; align-items: center; gap: 7px; } .se-key span::before { content: ''; width: 18px; height: 18px; border-radius: 5px; background: var(--c); box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, .16); } .se-key .on { color: #15803d; }
+.se-cost { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; } .se-cost li { padding: 5px 11px; border-radius: 99px; background: #f6f5f1; color: var(--sub); font-size: 13.5px; } .se-cost b { color: var(--ink); } .se-no { color: #b91c1c !important; }
+.work.sea .md-big small { color: var(--sub); font-size: 13px; }
+.se-pad { display: grid; grid-template: repeat(3, 44px) / repeat(3, 58px); justify-content: center; gap: 5px; } .se-pad button { border: 1.5px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); font-size: 18px; cursor: pointer; touch-action: manipulation; } .se-pad button:active { background: var(--accent-soft); border-color: var(--accent); }
+.se-pad .up { grid-area: 1 / 2; } .se-pad .left { grid-area: 2 / 1; } .se-pad .right { grid-area: 2 / 3; } .se-pad .down { grid-area: 3 / 2; }
+.work.sea #ctl.done :is(.md-how, .md-l, .md-opt, .md-hold, .se-key, .se-cost, .se-pad) { display: none; }
+.ms-sw { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; } .ms-sw button:last-child { grid-column: 1 / -1; } .ms-sw button { display: flex; align-items: center; gap: 7px; min-width: 0; padding: 9px 10px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; color: var(--mute); font: inherit; font-size: 15px; cursor: pointer; } .ms-sw b { flex: 1; text-align: left; font-weight: 600; } .ms-sw em { min-width: 1.1em; font-style: normal; font-weight: 700; font-size: 14px; } .ms-sw .on { border-color: #16a34a; background: #f0fdf4; color: var(--ink); } .ms-sw .on em { color: #15803d; }
+.ms-c { display: flex; gap: 2px; } .ms-c u { width: 7px; height: 15px; border-radius: 2px; background: #e9e6de; }
+.work.mars .md-big { margin-top: 9px; } .ms-pw { font-size: 16px !important; } .ms-in { color: #15803d; font-weight: 700; } .ms-out { color: #c2410c; font-weight: 700; }
+.work.sea #ctl.done .md-big { display: none; } .work.mars #ctl.done :is(.ms-sw, .ms-pw, .md-big, .tx-res) { display: none; }
+.work.mars.up .goal-msg { top: 26%; } .work.mars.low .goal-msg { top: 10px; bottom: auto; left: 24%; right: 15%; } /* 예보와 눈금, 관을 가리지 않게 */
+@media (max-width: 480px) { .work.mars.low .goal-msg { top: auto; bottom: 8px; left: 8px; right: 8px; } }

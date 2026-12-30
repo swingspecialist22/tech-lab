@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- 검색 -->
+<title>해저 터널 뚫기 · 땅 조사, 굴착기, 대피 훈련 게임 · 기술 실습실</title>
+<meta name="description" content="바다 밑 땅을 살피고, 커다란 굴착기를 몰고, 양쪽에서 파 온 터널을 가운데서 만나게 하며 해저 터널 건설을 쉽게 배우는 무료 게임형 실습입니다.">
+<link rel="canonical" href="https://xn--ok0b319a2qa.kr/construct/sea.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="기술 실습실">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="해저 터널 뚫기 · 기술 실습실">
+<meta property="og:description" content="바다 밑 땅을 살피고, 커다란 굴착기를 몰고, 양쪽에서 파 온 터널을 가운데서 만나게 하며 해저 터널 건설을 쉽게 배우는 무료 게임형 실습입니다.">
+<meta property="og:url" content="https://xn--ok0b319a2qa.kr/construct/sea.html">
+<meta property="og:image" content="https://xn--ok0b319a2qa.kr/assets/og/sea.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://xn--ok0b319a2qa.kr/#site","name":"기술 실습실","alternateName":["기술실","기술실.kr"],"url":"https://xn--ok0b319a2qa.kr/","inLanguage":"ko"},{"@type":"LearningResource","@id":"https://xn--ok0b319a2qa.kr/construct/sea.html#work","name":"해저 터널 뚫기","description":"바다 밑 땅을 살피고, 커다란 굴착기를 몰고, 양쪽에서 파 온 터널을 가운데서 만나게 하며 해저 터널 건설을 쉽게 배우는 무료 게임형 실습입니다.","url":"https://xn--ok0b319a2qa.kr/construct/sea.html","image":"https://xn--ok0b319a2qa.kr/assets/og/sea.jpg","inLanguage":"ko","learningResourceType":"가상 실습","educationalLevel":"중학교","teaches":"해저 터널, 터널 굴착기, 서비스 터널, 대피로, 채널 터널, 보령해저터널, 가덕해저터널, 토목, 건설 기술","isAccessibleForFree":true,"isPartOf":{"@id":"https://xn--ok0b319a2qa.kr/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"기술 실습실","item":"https://xn--ok0b319a2qa.kr/"},{"@type":"ListItem","position":2,"name":"해저 터널 뚫기"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"해저 터널은 어떻게 뚫어요?","acceptedAnswer":{"@type":"Answer","text":"세 가지 방법이 많이 쓰여요. 커다란 굴착기로 둥글게 파는 방법, 바위를 조금씩 터뜨리며 파는 방법, 육지에서 만든 터널 조각을 바다에 가라앉혀 잇는 방법이 있어요."}},{"@type":"Question","name":"우리나라에도 해저 터널이 있어요?","acceptedAnswer":{"@type":"Answer","text":"네. 충남 보령과 원산도를 잇는 보령해저터널은 길이가 약 6.9km예요. 부산과 거제를 잇는 거가대교에는 터널 조각 18개를 바다에 가라앉혀 만든 가덕해저터널이 있어요."}},{"@type":"Question","name":"어떤 게임이 있어요?","acceptedAnswer":{"@type":"Answer","text":"바다 밑 살피기, 굴착기 몰기, 가운데서 만나기, 대피 훈련 네 가지가 있어요. 별을 모으면 등급이 올라가요."}}]}]}</script>
+<!-- /검색 -->
+<link rel="icon" type="image/svg+xml" href="../assets/icon.svg">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <div class="scrim"></div>
+  <main class="main">
+    <div class="lab-head">
+      <div class="page-h">
+        <h1>해저 터널 뚫기</h1>
+        <p>바다 밑을 파서 육지와 섬을 이어요.</p>
+      </div>
+      <div class="seg wrap" id="mis"></div>
+    </div>
+    <div class="work quake bio med taxi sea" id="work">
+      <section class="panel">
+        <div class="ckt-box">
+          <canvas class="trk" id="field" aria-label="해저 터널을 조사하고 뚫는 판"></canvas>
+          <div class="qk-top"><span class="chip" id="phase"></span><button class="bio-ask mt-re" id="replay" title="방금 본 장면 다시 보기" aria-label="방금 본 장면 다시 보기" hidden><i>↻</i><span>다시 보기</span></button><button class="bio-ask" id="ask">방법</button></div>
+          <div class="goal-msg off" id="goal" role="status" title="눌러서 닫기"></div>
+        </div>
+      </section>
+
+      <div class="qk-side">
+      <section class="panel">
+        <div class="bio-rank" id="rank"></div>
+        <p class="mission" id="mission"></p>
+        <div id="ctl"></div>
+        <div class="row run-row">
+          <button class="btn primary" id="run" hidden></button>
+          <span class="spacer"></span>
+          <button class="btn sm" id="reset">처음으로</button>
+        </div>
+        <div class="rec-wrap" id="recWrap" hidden><table class="rec" id="rec"></table></div>
+      </section>
+      <section class="panel qk-learn" id="learn" aria-live="polite"></section>
+      </div>
+    </div>
+    <section class="panel qk-why">
+      <details class="why">
+        <summary>진짜 해저 터널과 다른 점은?</summary>
+        <p>길이와 시간, 코인은 알아보기 쉽게 줄인 값이에요. 진짜 굴착기는 하루에 몇십 미터쯤 가고, 공사는 몇 년이 걸려요.</p>
+        <p>영국과 프랑스를 잇는 채널 터널은 기차 터널 두 개와 서비스 터널 하나로 되어 있어요. 양쪽에서 파 온 서비스 터널은 약 36cm 차이로 만났어요.</p>
+      </details>
+    </section>
+    <details class="why about">
+      <summary>해저 터널, 더 알아보기</summary>
+      <h2>해저 터널은 어떻게 뚫어요?</h2>
+      <p>세 가지 방법이 많이 쓰여요. 커다란 굴착기로 둥글게 파는 방법, 바위를 조금씩 터뜨리며 파는 방법, 육지에서 만든 터널 조각을 바다에 가라앉혀 잇는 방법이 있어요.</p>
+      <h2>우리나라에도 해저 터널이 있어요?</h2>
+      <p>네. 충남 보령과 원산도를 잇는 보령해저터널은 길이가 약 6.9km예요. 부산과 거제를 잇는 거가대교에는 터널 조각 18개를 바다에 가라앉혀 만든 가덕해저터널이 있어요.</p>
+      <h2>어떤 게임이 있어요?</h2>
+      <p>바다 밑 살피기, 굴착기 몰기, 가운데서 만나기, 대피 훈련 네 가지가 있어요. 별을 모으면 등급이 올라가요.</p>
+    </details>
+  </main>
+</div>
+<script src="../assets/nav.js"></script>
+<script type="module" src="../assets/sea/lab.js"></script>
+</body>
+</html>
