@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- 검색 -->
+<title>자율주행 택시 회사 · 센서, 판단 규칙, 브레이크, 관제실 게임 · 기술 실습실</title>
+<meta name="description" content="카메라와 레이더, 라이다를 달아 밤과 안개를 달리고, 판단 규칙을 정하고, 관제실에서 택시를 보내며 자율주행 기술을 쉽게 배우는 무료 게임형 실습입니다.">
+<link rel="canonical" href="https://xn--ok0b319a2qa.kr/transport/taxi.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="기술 실습실">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="자율주행 택시 회사 · 기술 실습실">
+<meta property="og:description" content="카메라와 레이더, 라이다를 달아 밤과 안개를 달리고, 판단 규칙을 정하고, 관제실에서 택시를 보내며 자율주행 기술을 쉽게 배우는 무료 게임형 실습입니다.">
+<meta property="og:url" content="https://xn--ok0b319a2qa.kr/transport/taxi.html">
+<meta property="og:image" content="https://xn--ok0b319a2qa.kr/assets/og/taxi.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://xn--ok0b319a2qa.kr/#site","name":"기술 실습실","alternateName":["기술실","기술실.kr"],"url":"https://xn--ok0b319a2qa.kr/","inLanguage":"ko"},{"@type":"LearningResource","@id":"https://xn--ok0b319a2qa.kr/transport/taxi.html#work","name":"자율주행 택시 회사","description":"카메라와 레이더, 라이다를 달아 밤과 안개를 달리고, 판단 규칙을 정하고, 관제실에서 택시를 보내며 자율주행 기술을 쉽게 배우는 무료 게임형 실습입니다.","url":"https://xn--ok0b319a2qa.kr/transport/taxi.html","image":"https://xn--ok0b319a2qa.kr/assets/og/taxi.jpg","inLanguage":"ko","learningResourceType":"가상 실습","educationalLevel":"중학교","teaches":"자율주행, 자율주행차, 자율주행 택시, 로보택시, 카메라, 레이더, 라이다, 센서, 관제, 수송 기술, 미래 수송","isAccessibleForFree":true,"isPartOf":{"@id":"https://xn--ok0b319a2qa.kr/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"기술 실습실","item":"https://xn--ok0b319a2qa.kr/"},{"@type":"ListItem","position":2,"name":"자율주행 택시 회사"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"자율주행차는 어떻게 길을 봐요?","acceptedAnswer":{"@type":"Answer","text":"카메라, 레이더, 라이다 같은 센서로 둘레를 살피고, 컴퓨터가 어떻게 움직일지 판단해요. 센서마다 잘 보는 것이 달라서 여러 개를 함께 써요."}},{"@type":"Question","name":"우리나라에도 자율주행 택시가 있어요?","acceptedAnswer":{"@type":"Answer","text":"네. 서울 같은 곳에서 손님을 태우고 다녀요. 아직은 안전을 위해 사람이 함께 타는 경우가 많아요."}},{"@type":"Question","name":"코딩을 몰라도 할 수 있어요?","acceptedAnswer":{"@type":"Answer","text":"네. 코드 없이 센서와 규칙을 고르고 깃발을 옮기며 해 봐요. 센서 달기, 판단 규칙, 부드럽게 멈추기, 택시 보내기 네 가지 게임이 있고, 별을 모으면 등급이 올라가요."}}]}]}</script>
+<!-- /검색 -->
+<link rel="icon" type="image/svg+xml" href="../assets/icon.svg">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <div class="scrim"></div>
+  <main class="main">
+    <div class="lab-head">
+      <div class="page-h">
+        <h1>자율주행 택시 회사</h1>
+        <p>센서를 달고 규칙을 정해 운전사 없는 택시를 보내요.</p>
+      </div>
+      <div class="seg wrap" id="mis"></div>
+    </div>
+    <div class="work quake bio med taxi" id="work">
+      <section class="panel">
+        <div class="ckt-box">
+          <canvas class="trk" id="field" aria-label="자율주행 택시를 만들고 보내는 판"></canvas>
+          <div class="qk-top"><span class="chip" id="phase"></span><button class="bio-ask mt-re" id="replay" title="방금 본 장면 다시 보기" aria-label="방금 본 장면 다시 보기" hidden><i>↻</i><span>다시 보기</span></button><button class="bio-ask" id="ask">방법</button></div>
+          <div class="goal-msg off" id="goal" role="status" title="눌러서 닫기"></div>
+        </div>
+      </section>
+
+      <div class="qk-side">
+      <section class="panel">
+        <div class="bio-rank" id="rank"></div>
+        <p class="mission" id="mission"></p>
+        <div id="ctl"></div>
+        <div class="row run-row">
+          <button class="btn primary" id="run" hidden></button>
+          <span class="spacer"></span>
+          <button class="btn sm" id="reset">처음으로</button>
+        </div>
+        <div class="rec-wrap" id="recWrap" hidden><table class="rec" id="rec"></table></div>
+      </section>
+      <section class="panel qk-learn" id="learn" aria-live="polite"></section>
+      </div>
+    </div>
+    <section class="panel qk-why">
+      <details class="why">
+        <summary>진짜 자율주행차와 다른 점은?</summary>
+        <p>거리와 코인은 알아보기 쉽게 줄인 값이에요. 진짜 차는 센서를 훨씬 많이 달고, 라이다도 옅은 안개는 볼 수 있어요. 규칙뿐 아니라 많은 길을 달리며 배운 인공지능도 함께 써요.</p>
+        <p>관제실 사람은 멀리서 핸들을 잡는 것이 아니라 택시가 물어본 것에 답해 줘요. 우리나라 자율주행 택시는 아직 안전을 위해 사람이 함께 타는 경우가 많아요.</p>
+      </details>
+    </section>
+    <details class="why about">
+      <summary>자율주행 자동차, 더 알아보기</summary>
+      <h2>자율주행차는 어떻게 길을 봐요?</h2>
+      <p>카메라, 레이더, 라이다 같은 센서로 둘레를 살피고, 컴퓨터가 어떻게 움직일지 판단해요. 센서마다 잘 보는 것이 달라서 여러 개를 함께 써요.</p>
+      <h2>우리나라에도 자율주행 택시가 있어요?</h2>
+      <p>네. 서울 같은 곳에서 손님을 태우고 다녀요. 아직은 안전을 위해 사람이 함께 타는 경우가 많아요.</p>
+      <h2>코딩을 몰라도 할 수 있어요?</h2>
+      <p>네. 코드 없이 센서와 규칙을 고르고 깃발을 옮기며 해 봐요. 센서 달기, 판단 규칙, 부드럽게 멈추기, 택시 보내기 네 가지 게임이 있고, 별을 모으면 등급이 올라가요.</p>
+    </details>
+  </main>
+</div>
+<script src="../assets/nav.js"></script>
+<script type="module" src="../assets/taxi/lab.js"></script>
+</body>
+</html>

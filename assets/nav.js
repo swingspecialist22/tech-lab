@@ -47,7 +47,8 @@
       { name: '실습', items: [
         { href: 'transport/drone.html', label: '드론 띄우기' },
         { href: 'transport/make.html', label: '드론 만들기' },
-        { href: 'transport/code.html', label: '드론 코딩' }
+        { href: 'transport/code.html', label: '드론 코딩' },
+        { href: 'transport/taxi.html', label: '자율주행 택시 회사' }
       ] }
     ] },
     { name: '생명기술', icon: 'dna', groups: [
