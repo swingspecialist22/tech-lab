@@ -16,6 +16,7 @@ export const ACTS = [
   { unit: '수송', id: 'dmake', href: 'transport/make.html', name: '드론 만들기', mis: [['design', '설계하기'], ['wire', '연결하기'], ['balance', '균형 잡기'], ['damp', '흔들림 줄이기'], ['fly', '첫 비행']] },
   { unit: '수송', id: 'dcode', href: 'transport/code.html', name: '드론 코딩', mis: [['seq', '순서대로'], ['loop', '반복하기'], ['sense', '센서로 찾기'], ['farm', '논에 비료 주기']] },
   { unit: '생명기술', id: 'bio', href: 'bio/lab.html', name: '생명공학 연구소', mis: [['clone', '핵이식'], ['recomb', '유전자 재조합'], ['crispr', '유전자 가위'], ['quest', '연구 의뢰']] },
+  { unit: '생명기술', id: 'med', href: 'bio/hospital.html', name: '미래 병원', mis: [['arm', '수술 로봇'], ['pill', '캡슐 로봇'], ['hand', '로봇 손'], ['ai', 'AI 의사 도우미']] },
   { unit: '아두이노', id: 'ardu', href: 'arduino/lab.html', name: '아두이노 실습', mis: [['blink', 'LED 깜빡이기'], ['traffic', '신호등'], ['button', '버튼'], ['pot', '가변저항'], ['light', '자동 가로등'], ['buzzer', '부저'], ['servo', '서보 모터']] },
   { unit: '아두이노', id: 'robot', href: 'arduino/robot.html', name: '라인 트레이서 로봇', mis: [['go', '앞으로 가서 멈추기'], ['stop', '정지선에서 멈추기'], ['oval', '선 따라 한 바퀴'], ['curvy', '구불구불 길'], ['stopbar', '정지선 지키기']] },
   { unit: '아두이노', id: 'farm', href: 'arduino/farm.html', name: '스마트팜', mis: [['water', '물 주기'], ['fan', '더우면 환풍기'], ['light', '흐린 날 조명'], ['all', '스마트팜 완성']] },

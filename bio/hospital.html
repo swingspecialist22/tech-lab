@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- 검색 -->
+<title>미래 병원 · 수술 로봇, 캡슐 로봇, 로봇 손, 의료 AI 게임 · 기술 실습실</title>
+<meta name="description" content="수술 로봇으로 과일 껍질을 꿰매고, 자석으로 알약 카메라를 움직이고, 근육 신호로 로봇 손을 움직이며 첨단 의료 기술을 쉽게 배우는 무료 게임형 실습입니다.">
+<link rel="canonical" href="https://xn--ok0b319a2qa.kr/bio/hospital.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="기술 실습실">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="미래 병원 · 기술 실습실">
+<meta property="og:description" content="수술 로봇으로 과일 껍질을 꿰매고, 자석으로 알약 카메라를 움직이고, 근육 신호로 로봇 손을 움직이며 첨단 의료 기술을 쉽게 배우는 무료 게임형 실습입니다.">
+<meta property="og:url" content="https://xn--ok0b319a2qa.kr/bio/hospital.html">
+<meta property="og:image" content="https://xn--ok0b319a2qa.kr/assets/og/med.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://xn--ok0b319a2qa.kr/#site","name":"기술 실습실","alternateName":["기술실","기술실.kr"],"url":"https://xn--ok0b319a2qa.kr/","inLanguage":"ko"},{"@type":"LearningResource","@id":"https://xn--ok0b319a2qa.kr/bio/hospital.html#work","name":"미래 병원","description":"수술 로봇으로 과일 껍질을 꿰매고, 자석으로 알약 카메라를 움직이고, 근육 신호로 로봇 손을 움직이며 첨단 의료 기술을 쉽게 배우는 무료 게임형 실습입니다.","url":"https://xn--ok0b319a2qa.kr/bio/hospital.html","image":"https://xn--ok0b319a2qa.kr/assets/og/med.jpg","inLanguage":"ko","learningResourceType":"가상 실습","educationalLevel":"중학교","teaches":"생명기술, 의료 기술, 첨단 의료, 수술 로봇, 캡슐 내시경, 의수, 근전도, 인공지능, 의료 AI","isAccessibleForFree":true,"isPartOf":{"@id":"https://xn--ok0b319a2qa.kr/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"기술 실습실","item":"https://xn--ok0b319a2qa.kr/"},{"@type":"ListItem","position":2,"name":"미래 병원"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"수술 로봇은 로봇이 혼자 수술하나요?","acceptedAnswer":{"@type":"Answer","text":"아니요. 의사가 조종간을 움직이면 로봇 팔이 따라 움직여요. 진짜 수술은 여러 의료진이 함께해요."}},{"@type":"Question","name":"캡슐 로봇은 무엇인가요?","acceptedAnswer":{"@type":"Answer","text":"작은 카메라가 들어 있는 알약이에요. 삼키면 몸속을 지나가며 사진을 찍고, 몸 밖의 자석으로 움직이는 것도 있어요."}},{"@type":"Question","name":"어떤 게임이 있어요?","acceptedAnswer":{"@type":"Answer","text":"로봇 팔로 과일 껍질 꿰매기, 알약 카메라로 아픈 곳 찍기, 근육 신호로 로봇 손 움직이기, AI와 함께 가슴 사진 보기가 있어요. 피나 상처가 나오는 무서운 장면은 없고, 별을 모으면 등급이 올라가요."}}]}]}</script>
+<!-- /검색 -->
+<link rel="icon" type="image/svg+xml" href="../assets/icon.svg">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <div class="scrim"></div>
+  <main class="main">
+    <div class="lab-head">
+      <div class="page-h">
+        <h1>미래 병원</h1>
+        <p>수술 로봇, 캡슐 로봇, 로봇 손, AI를 직접 움직여 환자를 도와요.</p>
+      </div>
+      <div class="seg wrap" id="mis"></div>
+    </div>
+    <div class="work quake bio med" id="work">
+      <section class="panel">
+        <div class="ckt-box">
+          <canvas class="trk" id="field" aria-label="첨단 의료 기술을 움직여 보는 판"></canvas>
+          <div class="qk-top"><span class="chip" id="phase"></span><button class="bio-ask" id="ask">방법</button></div>
+          <div class="goal-msg off" id="goal" role="status" title="눌러서 닫기"></div>
+        </div>
+      </section>
+
+      <div class="qk-side">
+      <section class="panel">
+        <div class="bio-rank" id="rank"></div>
+        <p class="mission" id="mission"></p>
+        <div id="ctl"></div>
+        <div class="row run-row">
+          <button class="btn primary" id="run" hidden></button>
+          <span class="spacer"></span>
+          <button class="btn sm" id="reset">처음으로</button>
+        </div>
+        <div class="rec-wrap" id="recWrap" hidden><table class="rec" id="rec"></table></div>
+      </section>
+      <section class="panel qk-learn" id="learn" aria-live="polite"></section>
+      </div>
+    </div>
+    <section class="panel qk-why">
+      <details class="why">
+        <summary>진짜 병원과 다른 점은?</summary>
+        <p>과일을 꿰매는 것은 연습을 쉽게 바꾼 거예요. 진짜 수술은 여러 의료진이 함께하고, 캡슐 검사를 받을 때는 물을 마시고 자세도 바꿔요.</p>
+        <p>근육 신호와 AI 점수는 알아보기 쉽게 정한 값이에요. 가슴 사진은 진짜 환자 사진이 아니라 그림이에요.</p>
+      </details>
+    </section>
+    <details class="why about">
+      <summary>첨단 의료 기술, 더 알아보기</summary>
+      <h2>수술 로봇은 로봇이 혼자 수술하나요?</h2>
+      <p>아니요. 의사가 조종간을 움직이면 로봇 팔이 따라 움직여요. 진짜 수술은 여러 의료진이 함께해요.</p>
+      <h2>캡슐 로봇은 무엇인가요?</h2>
+      <p>작은 카메라가 들어 있는 알약이에요. 삼키면 몸속을 지나가며 사진을 찍고, 몸 밖의 자석으로 움직이는 것도 있어요.</p>
+      <h2>어떤 게임이 있어요?</h2>
+      <p>로봇 팔로 과일 껍질 꿰매기, 알약 카메라로 아픈 곳 찍기, 근육 신호로 로봇 손 움직이기, AI와 함께 가슴 사진 보기가 있어요. 피나 상처가 나오는 무서운 장면은 없고, 별을 모으면 등급이 올라가요.</p>
+    </details>
+  </main>
+</div>
+<script src="../assets/nav.js"></script>
+<script type="module" src="../assets/med/lab.js"></script>
+</body>
+</html>

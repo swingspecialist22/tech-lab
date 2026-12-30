@@ -52,7 +52,8 @@
     ] },
     { name: '생명기술', icon: 'dna', groups: [
       { name: '실습', items: [
-        { href: 'bio/lab.html', label: '생명공학 연구소' }
+        { href: 'bio/lab.html', label: '생명공학 연구소' },
+        { href: 'bio/hospital.html', label: '미래 병원' }
       ] }
     ] },
     { name: '아두이노', icon: 'plug', groups: [
