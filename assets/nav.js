@@ -49,7 +49,8 @@
         { href: 'transport/drone.html', label: '드론 띄우기' },
         { href: 'transport/make.html', label: '드론 만들기' },
         { href: 'transport/code.html', label: '드론 코딩' },
-        { href: 'transport/taxi.html', label: '자율주행 택시 회사' }
+        { href: 'transport/taxi.html', label: '자율주행 택시 회사' },
+        { href: 'transport/taxi-code.html', label: '자율주행 택시 코딩' }
       ] }
     ] },
     { name: '생명기술', icon: 'dna', groups: [

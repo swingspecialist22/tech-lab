@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- 검색 -->
+<title>자율주행 택시 코딩 · 파이썬 조건문으로 달리는 택시 · 기술 실습실</title>
+<meta name="description" content="파이썬 if, elif, else로 자율주행 택시의 판단 규칙을 써요. 사람 앞에서 멈추기, 신호등 지키기, 규칙의 차례 정하기, 손님 태우기까지 해 보는 무료 가상 실습입니다.">
+<link rel="canonical" href="https://xn--ok0b319a2qa.kr/transport/taxi-code.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="기술 실습실">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="자율주행 택시 코딩 · 기술 실습실">
+<meta property="og:description" content="파이썬 if, elif, else로 자율주행 택시의 판단 규칙을 써요. 사람 앞에서 멈추기, 신호등 지키기, 규칙의 차례 정하기, 손님 태우기까지 해 보는 무료 가상 실습입니다.">
+<meta property="og:url" content="https://xn--ok0b319a2qa.kr/transport/taxi-code.html">
+<meta property="og:image" content="https://xn--ok0b319a2qa.kr/assets/og/tcode.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://xn--ok0b319a2qa.kr/#site","name":"기술 실습실","alternateName":["기술실","기술실.kr"],"url":"https://xn--ok0b319a2qa.kr/","inLanguage":"ko"},{"@type":"LearningResource","@id":"https://xn--ok0b319a2qa.kr/transport/taxi-code.html#work","name":"자율주행 택시 코딩","description":"파이썬 if, elif, else로 자율주행 택시의 판단 규칙을 써요. 사람 앞에서 멈추기, 신호등 지키기, 규칙의 차례 정하기, 손님 태우기까지 해 보는 무료 가상 실습입니다.","url":"https://xn--ok0b319a2qa.kr/transport/taxi-code.html","image":"https://xn--ok0b319a2qa.kr/assets/og/tcode.jpg","inLanguage":"ko","learningResourceType":"가상 실습","educationalLevel":"중학교","teaches":"자율주행 코딩, 파이썬, 조건문, if문, elif, 자율주행차, 자율주행 택시, 자동 제어, 수송 기술","isAccessibleForFree":true,"isPartOf":{"@id":"https://xn--ok0b319a2qa.kr/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"기술 실습실","item":"https://xn--ok0b319a2qa.kr/"},{"@type":"ListItem","position":2,"name":"자율주행 택시 코딩"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"자율주행차도 코드로 움직여요?","acceptedAnswer":{"@type":"Answer","text":"네. 센서로 본 것을 컴퓨터가 알아보고, 정해 둔 규칙과 인공지능으로 어떻게 움직일지 판단해요. 여기서는 그 가운데 규칙을 파이썬으로 써 봐요."}},{"@type":"Question","name":"파이썬을 처음 해도 할 수 있어요?","acceptedAnswer":{"@type":"Answer","text":"네. 기본 코드가 들어 있어서 한두 줄만 고치면 돼요. 단추를 눌러 바꿀 수도 있고, 잘못된 줄은 색으로 알려 줘요."}},{"@type":"Question","name":"드론 코딩과 무엇이 달라요?","acceptedAnswer":{"@type":"Answer","text":"드론 코딩은 순서와 반복을, 택시 코딩은 보이는 것에 따라 다르게 움직이는 판단을 연습해요."}}]}]}</script>
+<!-- /검색 -->
+<link rel="icon" type="image/svg+xml" href="../assets/icon.svg">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <div class="scrim"></div>
+  <main class="main">
+    <div class="lab-head">
+      <div class="page-h">
+        <h1>자율주행 택시 코딩</h1>
+        <p>파이썬으로 택시의 판단 규칙을 써 보세요.</p>
+      </div>
+      <div class="seg wrap" id="mis"></div>
+    </div>
+    <div class="work quake dcode tcode" id="work">
+      <section class="panel">
+        <div class="ckt-box">
+          <canvas class="trk" id="field" aria-label="택시가 달리는 길"></canvas>
+          <div class="qk-top"><span class="chip" id="phase"></span><span class="dc-v"><label class="toggle chip"><input type="checkbox" id="fast">3배속</label><button class="chip" id="ask">방법</button></span></div>
+          <div class="goal-msg off" id="goal" role="status" title="눌러서 닫기"></div>
+        </div>
+        <div class="rdash four" id="dash"></div>
+      </section>
+
+      <div class="qk-side">
+      <section class="panel">
+        <p class="mission" id="mission"></p>
+        <div class="row run-row">
+          <button class="btn primary" id="run">▶ 실행</button>
+          <button class="btn" id="stop" disabled>■ 멈춤</button>
+          <span class="spacer"></span>
+          <button class="btn sm" id="reset">처음 코드로</button>
+        </div>
+        <div class="tc-pal" id="pal" aria-label="누르면 고른 규칙이 바뀌는 단추"></div>
+        <div class="editor py" id="ed">
+          <i class="ed-now" id="strip" hidden></i>
+          <pre class="gutter" id="gut" aria-hidden="true"></pre>
+          <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="택시 파이썬 코드"></textarea>
+        </div>
+        <div class="dc-tool" id="tool"></div>
+        <p class="err" id="err" hidden></p>
+        <pre class="serial" id="out" hidden></pre>
+        <div class="rec-wrap" id="recWrap" hidden><table class="rec" id="rec"></table></div>
+      </section>
+      <section class="panel qk-learn" id="learn" aria-live="polite"></section>
+      </div>
+    </div>
+    <section class="panel qk-why">
+      <details class="why">
+        <summary>진짜 자율주행차와 다른 점은?</summary>
+        <p>여기서는 택시가 ‘사람’, ‘빨간불’을 한 번에 알아봐요. 진짜 차는 센서로 본 것이 무엇인지 인공지능으로 먼저 알아내고, 훨씬 많은 규칙을 함께 써요.</p>
+        <p>노란불에는 정지선 앞에서 멈춰야 하지만, 이미 정지선을 넘었다면 얼른 지나가야 해요. <a href="taxi.html">자율주행 택시 회사</a>에서는 코드 없이 규칙을 골라 볼 수 있어요.</p>
+      </details>
+    </section>
+    <details class="why about">
+      <summary>자율주행 코딩, 더 알아보기</summary>
+      <h2>자율주행차도 코드로 움직여요?</h2>
+      <p>네. 센서로 본 것을 컴퓨터가 알아보고, 정해 둔 규칙과 인공지능으로 어떻게 움직일지 판단해요. 여기서는 그 가운데 규칙을 파이썬으로 써 봐요.</p>
+      <h2>파이썬을 처음 해도 할 수 있어요?</h2>
+      <p>네. 기본 코드가 들어 있어서 한두 줄만 고치면 돼요. 단추를 눌러 바꿀 수도 있고, 잘못된 줄은 색으로 알려 줘요.</p>
+      <h2>드론 코딩과 무엇이 달라요?</h2>
+      <p>드론 코딩은 순서와 반복을, 택시 코딩은 보이는 것에 따라 다르게 움직이는 판단을 연습해요.</p>
+    </details>
+  </main>
+</div>
+<script src="../assets/nav.js"></script>
+<script type="module" src="../assets/taxi/code.js"></script>
+</body>
+</html>

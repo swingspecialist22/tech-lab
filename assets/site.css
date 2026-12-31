@@ -953,6 +953,14 @@ button.dr-p:focus-visible { outline: 3px solid var(--accent); outline-offset: 2p
 .work.dcode .serial { height: auto; max-height: 64px; padding: 6px 10px; }
 .work.dcode .err { margin-top: 6px; font-size: 13.5px; }
 @container (max-width: 800px) { .dc-pal button { padding: 6px 8px; font-size: 13px; } .dc-tool { gap: 4px; } .dc-tool button { padding: 5px 7px; font-size: 12.5px; } .dc-tool b { font-size: 12.5px; } .work.dcode .dc-v .chip { padding: 4px 9px; } }
+/* ---------- 수송 › 자율주행 택시 코딩 (코드 칸은 .dcode와 함께 씀) ---------- */
+.ed-now.bad { background: rgba(239, 68, 68, .38); box-shadow: inset 3px 0 #ef4444; }
+.tc-pal { margin-top: 10px; } .tc-pal p { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 0; } .tc-pal p + p { margin-top: 6px; } .tc-pal span { width: 66px; color: var(--sub); font-size: 13px; font-weight: 600; }
+.tc-pal button { padding: 6px 10px; border: 1px solid #dedbd1; border-radius: 8px; background: #fff; color: var(--ink); font: inherit; font-size: 13.5px; font-weight: 600; line-height: 1.3; white-space: nowrap; cursor: pointer; touch-action: manipulation; } .tc-pal button:disabled { opacity: .45; cursor: default; }
+@media (hover: hover) { .tc-pal button:not(:disabled):hover { border-color: var(--accent); } } .tc-pal button:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+.work.tcode .goal-msg { font-size: 15px; } .work.tcode .goal-msg b { white-space: nowrap; }
+@container (max-width: 860px) { .tc-pal span { width: 58px; font-size: 12.5px; } .tc-pal button { padding: 6px 8px; font-size: 13px; } }
+
 /* ---------- 수송 › 드론 만들기 ---------- */
 .work.dmake .wireb { display: none; position: absolute; inset: 0; height: 100%; aspect-ratio: auto; background: #f7f5ee; }
 .work.dmake.wiring .wireb { display: block; }

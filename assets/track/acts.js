@@ -17,6 +17,7 @@ export const ACTS = [
   { unit: '수송', id: 'dmake', href: 'transport/make.html', name: '드론 만들기', mis: [['design', '설계하기'], ['wire', '연결하기'], ['balance', '균형 잡기'], ['damp', '흔들림 줄이기'], ['fly', '첫 비행']] },
   { unit: '수송', id: 'dcode', href: 'transport/code.html', name: '드론 코딩', mis: [['seq', '순서대로'], ['loop', '반복하기'], ['sense', '센서로 찾기'], ['farm', '논에 비료 주기']] },
   { unit: '수송', id: 'taxi', href: 'transport/taxi.html', name: '자율주행 택시 회사', mis: [['eye', '센서 달기'], ['rule', '판단 규칙'], ['stop', '부드럽게 멈추기'], ['ride', '택시 보내기']] },
+  { unit: '수송', id: 'tcode', href: 'transport/taxi-code.html', name: '자율주행 택시 코딩', mis: [['look', '앞을 보고 멈추기'], ['light', '신호등 지키기'], ['first', '무엇이 먼저일까'], ['work', '택시 영업하기']] },
   { unit: '생명기술', id: 'bio', href: 'bio/lab.html', name: '생명공학 연구소', mis: [['clone', '핵이식'], ['recomb', '유전자 재조합'], ['crispr', '유전자 가위'], ['quest', '연구 의뢰']] },
   { unit: '생명기술', id: 'med', href: 'bio/hospital.html', name: '미래 병원', mis: [['arm', '수술 로봇'], ['pill', '캡슐 로봇'], ['hand', '로봇 손'], ['ai', 'AI 의사 도우미']] },
   { unit: '아두이노', id: 'ardu', href: 'arduino/lab.html', name: '아두이노 실습', mis: [['blink', 'LED 깜빡이기'], ['traffic', '신호등'], ['button', '버튼'], ['pot', '가변저항'], ['light', '자동 가로등'], ['buzzer', '부저'], ['servo', '서보 모터']] },

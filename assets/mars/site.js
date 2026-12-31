@@ -19,7 +19,7 @@ export function down(s, x, y) { const n = cell(x, y); if (n < 0 || s.play) retur
 const put = (s, n) => { s.x[n] = s.paint ? 1 : 0; if (s.paint && s.flag === n) s.flag = -1; };
 export function move(s, x, y, dx, dy) { if (s.paint == null || s.tool !== 'x') return; const m = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 20)); for (let j = 0; j < m; j++) { const n = cell(x - dx * j / m, y - dy * j / m); if (n >= 0) put(s, n); } }
 export const up = s => { s.paint = null; };
-export const act = { see(s, k) { s.on = k; s.seen[k] = 1; }, tool(s, k) { s.tool = k; }, wipe(s) { s.x = {}; } };
+export const act = { see(s, k) { s.on = k; s.seen[k] = 1; }, tool(s, k) { s.tool = k; }, wipe(s, _, api) { s.x = {}; s.flag = -1; s.res = null; api.say(''); } };
 export function run(s, api) {
   const L = USE[s.i], bad = L.filter(k => s.map[k][s.flag] < 2); s.tries++; if (!bad.length) { s.res = null; s.play = { t: 0 }; return; }
   s.res = { n: s.flag, bad }; api.tip(`여기는 ${bad.map(k => `<b>${LAY[k][1][s.map[k][s.flag]]}</b>`).join(', ')}. 다른 자리를 찾아보세요.`);
