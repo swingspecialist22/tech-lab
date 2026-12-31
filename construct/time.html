@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- 검색 -->
+<title>시간 여행 건축가 · 수도교, 나무 탑, 성당, 기울어진 빌딩 짓기 · 기술 실습실</title>
+<meta name="description" content="로마의 수도교, 신라의 나무 탑, 중세의 높은 성당, 오늘날의 기울어진 빌딩을 직접 지으며 시대마다 달라진 건설 기술을 쉽게 배우는 무료 게임형 실습입니다.">
+<link rel="canonical" href="https://xn--ok0b319a2qa.kr/construct/time.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="기술 실습실">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="시간 여행 건축가 · 기술 실습실">
+<meta property="og:description" content="로마의 수도교, 신라의 나무 탑, 중세의 높은 성당, 오늘날의 기울어진 빌딩을 직접 지으며 시대마다 달라진 건설 기술을 쉽게 배우는 무료 게임형 실습입니다.">
+<meta property="og:url" content="https://xn--ok0b319a2qa.kr/construct/time.html">
+<meta property="og:image" content="https://xn--ok0b319a2qa.kr/assets/og/era.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://xn--ok0b319a2qa.kr/#site","name":"기술 실습실","alternateName":["기술실","기술실.kr"],"url":"https://xn--ok0b319a2qa.kr/","inLanguage":"ko"},{"@type":"LearningResource","@id":"https://xn--ok0b319a2qa.kr/construct/time.html#work","name":"시간 여행 건축가","description":"로마의 수도교, 신라의 나무 탑, 중세의 높은 성당, 오늘날의 기울어진 빌딩을 직접 지으며 시대마다 달라진 건설 기술을 쉽게 배우는 무료 게임형 실습입니다.","url":"https://xn--ok0b319a2qa.kr/construct/time.html","image":"https://xn--ok0b319a2qa.kr/assets/og/era.jpg","inLanguage":"ko","learningResourceType":"가상 실습","educationalLevel":"중학교","teaches":"건설 기술의 발달, 수도교, 아치, 목조 건축, 공포, 황룡사 9층 목탑, 고딕 성당, 플라잉 버트레스, 트러스, 초고층 빌딩","isAccessibleForFree":true,"isPartOf":{"@id":"https://xn--ok0b319a2qa.kr/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"기술 실습실","item":"https://xn--ok0b319a2qa.kr/"},{"@type":"ListItem","position":2,"name":"시간 여행 건축가"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"수도교가 뭐예요?","acceptedAnswer":{"@type":"Answer","text":"도시와 마을에 물을 보내려고 세운 다리예요. 프랑스에 남아 있는 퐁 뒤 가르는 약 2천 년 전 로마 시대에 지은 것으로, 높이가 약 49m예요."}},{"@type":"Question","name":"황룡사 9층 목탑은 어떤 탑이에요?","acceptedAnswer":{"@type":"Answer","text":"신라 선덕여왕 때인 645년에 경주에 세운 나무 탑이에요. 높이가 약 80m였다고 전해져요. 1238년 몽골이 쳐들어왔을 때 불타서 지금은 터만 남아 있어요."}},{"@type":"Question","name":"어떤 게임이 있어요?","acceptedAnswer":{"@type":"Answer","text":"로마의 물길, 신라의 나무 탑, 중세의 높은 성당, 기울어진 빌딩 네 가지가 있어요. 별을 모으면 등급이 올라가요."}}]}]}</script>
+<!-- /검색 -->
+<link rel="icon" type="image/svg+xml" href="../assets/icon.svg">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <div class="scrim"></div>
+  <main class="main">
+    <div class="lab-head">
+      <div class="page-h">
+        <h1>시간 여행 건축가</h1>
+        <p>네 시대로 건너가 그때의 기술로 건물을 지어요.</p>
+      </div>
+      <div class="seg wrap" id="mis"></div>
+    </div>
+    <div class="work quake bio med taxi sea era" id="work">
+      <section class="panel">
+        <div class="ckt-box">
+          <canvas class="trk" id="field" aria-label="시대마다 다른 건물을 짓는 판"></canvas>
+          <div class="qk-top"><span class="chip" id="phase"></span><button class="bio-ask mt-re" id="replay" title="방금 본 장면 다시 보기" aria-label="방금 본 장면 다시 보기" hidden><i>↻</i><span>다시 보기</span></button><button class="bio-ask" id="ask">방법</button></div>
+          <div class="goal-msg off" id="goal" role="status" title="눌러서 닫기"></div>
+        </div>
+      </section>
+
+      <div class="qk-side">
+      <section class="panel">
+        <div class="bio-rank" id="rank"></div>
+        <p class="mission" id="mission"></p>
+        <div id="ctl"></div>
+        <div class="row run-row">
+          <button class="btn primary" id="run" hidden></button>
+          <span class="spacer"></span>
+          <button class="btn sm" id="reset">처음으로</button>
+        </div>
+        <div class="rec-wrap" id="recWrap" hidden><table class="rec" id="rec"></table></div>
+      </section>
+      <section class="panel qk-learn" id="learn" aria-live="polite"></section>
+      </div>
+    </div>
+    <section class="panel qk-why">
+      <details class="why">
+        <summary>진짜 건축과 다른 점은?</summary>
+        <p>돌과 막대의 수, 버티는 정도는 알아보기 쉽게 줄인 값이에요. 진짜 건물은 훨씬 자세한 계산과 시험을 거쳐 지어요.</p>
+        <p>네 건물은 로마의 수도교, 신라의 황룡사 9층 목탑, 유럽의 고딕 성당, 싱가포르의 기울어진 호텔에서 본떴어요. 황룡사 탑은 남아 있지 않아서 모습을 짐작해 그렸어요.</p>
+      </details>
+    </section>
+    <details class="why about">
+      <summary>옛날 건축 기술, 더 알아보기</summary>
+      <h2>수도교가 뭐예요?</h2>
+      <p>도시와 마을에 물을 보내려고 세운 다리예요. 프랑스에 남아 있는 퐁 뒤 가르는 약 2천 년 전 로마 시대에 지은 것으로, 높이가 약 49m예요.</p>
+      <h2>황룡사 9층 목탑은 어떤 탑이에요?</h2>
+      <p>신라 선덕여왕 때인 645년에 경주에 세운 나무 탑이에요. 높이가 약 80m였다고 전해져요. 1238년 몽골이 쳐들어왔을 때 불타서 지금은 터만 남아 있어요.</p>
+      <h2>어떤 게임이 있어요?</h2>
+      <p>로마의 물길, 신라의 나무 탑, 중세의 높은 성당, 기울어진 빌딩 네 가지가 있어요. 별을 모으면 등급이 올라가요.</p>
+    </details>
+  </main>
+</div>
+<script src="../assets/nav.js"></script>
+<script type="module" src="../assets/era/lab.js"></script>
+</body>
+</html>

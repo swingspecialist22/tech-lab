@@ -10,6 +10,7 @@ export const ACTS = [
   { unit: '건설', id: 'road', href: 'construct/road.html', name: '산 넘어 도로 내기', mis: [['slope', '길 잇기'], ['soil', '흙 맞추기'], ['cost', '터널과 다리']] },
   { unit: '건설', id: 'city', href: 'construct/city.html', name: '탄소 제로 도시 만들기', mis: [['bus', '버스 길 내기'], ['wind', '바람길 열기'], ['rain', '빗물 잡기'], ['zero', '탄소 제로 도시']] },
   { unit: '건설', id: 'sea', href: 'construct/sea.html', name: '해저 터널 뚫기', mis: [['probe', '바다 밑 살피기'], ['drill', '굴착기 몰기'], ['meet', '가운데서 만나기'], ['safe', '대피 훈련']] },
+  { unit: '건설', id: 'era', href: 'construct/time.html', name: '시간 여행 건축가', mis: [['arch', '로마의 물길'], ['wood', '신라의 나무 탑'], ['gothic', '중세의 높은 성당'], ['lean', '기울어진 빌딩']] },
   { unit: '에너지', id: 'town', href: 'energy/town.html', name: '우리 마을 전기 만들기', mis: [['s1', '1단계 맑은 날'], ['s2', '2단계 흐린 날까지'], ['s3', '3단계 바람 없는 날까지']] },
   { unit: '에너지', id: 'solar', href: 'energy/solar.html', name: '태양광 패널 실험', mis: [['dir', '방향 찾기'], ['spring', '봄·가을 각도'], ['summer', '여름 각도'], ['winter', '겨울 각도']] },
   { unit: '에너지', id: 'wind', href: 'energy/wind.html', name: '풍력 발전기 실험', mis: [['wind', '바람 세기'], ['len', '날개 길이'], ['pitch', '날개 각도'], ['h', '탑 높이']] },

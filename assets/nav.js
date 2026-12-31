@@ -34,7 +34,8 @@
         { href: 'construct/order.html', label: '건물 짓는 순서' },
         { href: 'construct/road.html', label: '산 넘어 도로 내기' },
         { href: 'construct/city.html', label: '탄소 제로 도시 만들기' },
-        { href: 'construct/sea.html', label: '해저 터널 뚫기' }
+        { href: 'construct/sea.html', label: '해저 터널 뚫기' },
+        { href: 'construct/time.html', label: '시간 여행 건축가' }
       ] }
     ] },
     { name: '에너지', icon: 'bolt', groups: [

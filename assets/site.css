@@ -1309,3 +1309,8 @@ html:has(.patent) { scrollbar-gutter: stable; }
 .dt-log { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; } .dt-log i { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #f0eee7; color: var(--mute); font-size: 13.5px; font-style: normal; font-weight: 700; } .dt-log .o { background: #dcfce7; color: #15803d; } .dt-log .x { background: #fee2e2; color: #b91c1c; }
 .work.detect #ctl.done :is(.dt-tags, .dt-case, .dt-two, .dt-chk, .tx-res, .se-cost, .ct-btns) { display: none; }
 .work.detect.up .goal-msg { top: 58px; bottom: auto; }
+/* 건설 › 시간 여행 건축가 */
+.work.era .md-big b.se-no { color: var(--bad); }
+.work.era #ctl.done :is(.md-how, .md-l, .md-big, .md-opt, .md-hold, .se-cost, .tx-res, .ct-btns) { display: none; }
+.work.era.up .goal-msg { top: 58px; bottom: auto; }
+.work.era.low .goal-msg { left: 8px; bottom: 4px; }
