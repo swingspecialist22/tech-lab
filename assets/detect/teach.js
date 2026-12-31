@@ -28,13 +28,13 @@ export const swipe = () => false;
 export function move() { } export function up() { }
 export function down(s, x, y, api) {
   if (s.exam) return exam.skip(s.exam);
-  if (s.i) { const n = grid(s).findIndex(([a, b, w, h]) => Math.abs(x - a) < w / 2 + 3 && Math.abs(y - b) < h / 2 + 4); if (n < 0) return; if (!s.sel[n] && ready(s)) return api.tip(`사진은 <b>${LIMIT[s.i]}장</b>까지 보여 줄 수 있어요. 고른 사진을 다시 누르면 빠져요.`); s.sel[n] = !s.sel[n]; api.say(''); return; }
+  if (s.i) { const n = grid(s).findIndex(([a, b, w, h]) => Math.abs(x - a) < w / 2 + 3 && Math.abs(y - b) < h / 2 + 4); if (n < 0) return; if (!s.sel[n] && ready(s)) return api.tip(`사진은 <b>${LIMIT[s.i]}장</b>까지 보여 줄 수 있어요. 고른 사진을 다시 누르면 빠져요.`); s.sel[n] = !s.sel[n]; s.same = 0; api.say(''); return; }
   if (y > 356) { const n = Object.keys(s.at).map(Number).find(m => { const [a, b] = slot(s, m); return Math.abs(x - a) < 21 && Math.abs(y - b) < 23; }); if (n != null) { const j = TRAY.findIndex(t => t[0] === s.at[n]); put(s, n, TRAY[(j + 1) % 3][0]); } }
 }
 function put(s, n, k) { s.at[n] = k; s.when[n] = s.t + 1; s.fly = { n, t: 0 }; }
 export const act = {
   tag(s, k, api) { if (s.exam || ready(s)) return; const n = s.q.findIndex((_, m) => !(m in s.at)); put(s, n, k); api.say(''); },
-  none(s) { if (!s.exam) s.sel = {}; }
+  none(s) { if (!s.exam) { s.sel = {}; s.same = 0; } }
 };
 export const key = (s, k, api) => { const n = ['1', '2', '3'].indexOf(k); if (s.i || n < 0) return false; act.tag(s, TRAY[n][0], api); return true; };
 export function run(s) {
@@ -49,14 +49,16 @@ function why(s) {
 }
 export function tick(s, dt, api) {
   s.t += dt; if (s.fly && (s.fly.t += dt * 3.2) >= 1) s.fly = null; const e = s.exam; if (!e || s.fin) return;
-  if (!e.end) { if (exam.tick(e, dt)) { s.last = e; const n = exam.score(e), all = e.r.length; if (n === all) { s.fin = 1; const k = s.tries <= (s.i ? 2 : 1); api.finish(k, `${all}장을 모두 맞혔어요!`, `${all}장을 모두 맞혔어요. 빵을 가져간 범인은 너구리였어요!`, `동물 사진 ${LIMIT[2]}장을 골라 ${s.tries}번 만에 세 동물을 가르쳤어요.`); } else { s.exam = null; api.tip(`${all}장 가운데 ${n}장을 맞혔어요. ${why(s)}`); api.view(); } } }
+  if (!e.end) { if (exam.tick(e, dt)) { s.last = e; const n = exam.score(e), all = e.r.length; if (n === all) { s.fin = 1; const k = s.tries <= (s.i ? 2 : 1); api.finish(k, `${all}장을 모두 맞혔어요!`, `${all}장을 모두 맞혔어요. 빵을 가져간 범인은 너구리였어요!`, `동물 사진 ${LIMIT[2]}장을 골라 ${s.tries}번 만에 세 동물을 가르쳤어요.`); } else { s.exam = null; s.why = why(s); s.same = 1; if (!s.i) api.tip(`${all}장 가운데 ${n}장을 맞혔어요. ${s.why}`); api.view(); /* 둘째·셋째 판은 판에 결과 줄이 있어 알림이 가리지 않게 까닭을 오른쪽에 둔다 */ } } }
 }
-export const chip = s => (s.exam ? `시험 ${Math.min(s.exam.n + 1, s.exam.r.length)} / ${s.exam.r.length}` : s.i ? `고른 사진 ${count(s)} / ${LIMIT[s.i]}` : ready(s) ? '이름표를 다 붙였어요' : `사진 ${count(s) + 1} / ${s.q.length}`);
+/* 지난 시험에서 가장 많이 틀린 동물 */
+const hard = s => { const c = {}; for (const r of s.last.r) if (!r.ok) c[r.q.k] = (c[r.q.k] || 0) + 1; return Object.keys(c).sort((a, b) => c[b] - c[a])[0]; };
+export const chip = s => (s.exam ? `시험 ${Math.min(s.exam.n + 1, s.exam.r.length)} / ${s.exam.r.length}` : s.i ? `공부할 사진 ${count(s)} / ${LIMIT[s.i]}` : ready(s) ? '이름표를 다 붙였어요' : `사진 ${count(s) + 1} / ${s.q.length}`);
 export function view(s, edit) {
-  const b = !edit || !!s.exam, res = s.last && !s.exam ? `<p class="md-how">아래 줄은 방금 본 시험이에요. ✕를 보고 고쳐 보세요.</p>` : '';
+  const b = !edit || !!s.exam, res = s.last && !s.exam ? `<ul class="tx-res"><li class="no">💡 AI가 ${s.why} 사진을 바꿔 다시 골라 보세요.</li></ul>` : `<p class="md-how">AI는 고른 사진만 보고 공부한 뒤, <b>처음 보는 사진 ${(s.tests || []).length}장</b>으로 시험을 봐요.</p>`;
   if (!s.i) { const d = b || ready(s); return { run: edit ? 'AI에게 가르치기 ▶' : '', off: b || !ready(s), ctl: `<p class="md-l">이 사진의 이름표는?</p><div class="dt-tags">${TRAY.map(([k, n], j) => `<button data-do="tag ${k}" style="--c:${TAG[k] || '#7b8794'}"${d ? ' disabled' : ''}>${n}<small>${j + 1}</small></button>`).join('')}</div><p class="md-how">무엇인지 알아볼 수 없으면 <b>못 쓰는 사진</b>에 버려요. 붙인 사진을 누르면 옆 칸으로 옮겨요.</p><p class="md-how">⭐ 한 번에 모두 맞히기</p>` }; }
   const n = k => s.q.filter((p, j) => s.sel[j] && p.k === k).length, L = s.i === 1 ? ['cat', 'dog'] : ['cat', 'dog', 'coon'];
-  return { run: edit ? 'AI에게 보여 주기 ▶' : '', off: b || !ready(s), ctl: `<div class="md-big">고른 사진 <b>${count(s)}</b> / ${LIMIT[s.i]}장</div><ul class="se-cost">${L.map(k => `<li>${NAME[k]} <b>${n(k)}</b></li>`).join('')}</ul><p class="md-how">AI에게 보여 줄 사진을 <b>${LIMIT[s.i]}장</b> 고르세요. AI는 본 사진 가운데 가장 닮은 것을 떠올려요.</p>${res}<div class="ct-btns"><button class="btn sm" data-do="none"${b || !count(s) ? ' disabled' : ''}>모두 빼기</button></div><p class="md-how">⭐ 두 번 안에 모두 맞히기</p>` };
+  return { run: edit ? '공부하고 시험 보기 ▶' : '', off: b || !ready(s), ctl: `<p class="md-l">AI가 공부할 사진 ${LIMIT[s.i]}장을 고르세요</p><div class="md-big">고른 사진 <b>${count(s)}</b> / ${LIMIT[s.i]}장</div><ul class="se-cost">${L.map(k => `<li>${NAME[k]} <b>${n(k)}</b></li>`).join('')}</ul>${res}<div class="ct-btns"><button class="btn sm" data-do="none"${b || !count(s) ? ' disabled' : ''}>모두 빼기</button></div><p class="md-how">⭐ 시험 두 번 안에 모두 맞히기</p>` };
 }
 /* ---------- 그림 ---------- */
 export function draw(g, s, T) {
@@ -74,7 +76,7 @@ export function draw(g, s, T) {
   grid(s).forEach(([x, y, w, h], n) => { const p = s.q[n], on = s.sel[n]; photo(g, x, y, w, h, q => face(q, p), { on, dim: on || !ready(s) ? 0 : .45, foot: 0, tag: on ? NAME[p.k] : null, c: TAG[p.k], z: 16 }); });
   const cx = 608; bot(g, cx, 372, 1.2, { t: T, mood: s.last ? 'no' : ready(s) ? 'ok' : 'think' });
   if (s.i === 2 && !s.last) { photo(g, cx, 122, 118, 100, q => { face(q, s.tests[7]); q.fillStyle = 'rgba(20,26,46,.93)'; q.fillRect(-60, -60, 320, 300); q.fillStyle = '#fff'; }, { r: .03 }); tx(g, '?', cx, 122, 58, '#ffd640'); pill(g, lite ? '범인' : '범인은 누구?', cx, 70, '#b91c1c', 17, '#fff', 1); }
-  else talkBox(g, ready(s) ? '다 봤어요!' : s.last ? '헷갈려요' : '보여 주세요', cx, 128, cx - 2, 176, 19);
-  if (s.last) exam.strip(g, s.last, face); else { const k = Math.min(1, count(s) / LIMIT[s.i]); tx(g, ready(s) ? '이제 AI에게 보여 주세요' : `사진을 눌러 ${LIMIT[s.i]}장 고르기`, 350, 424, 24, '#5b4a2e'); fill(g, box(180, 450, 340, 18, 9), '#cdbd9c'); if (k) fill(g, box(180, 450, 340 * k, 18, 9), '#d2562a'); }
+  else talkBox(g, ready(s) && !s.same ? '시험 볼래요!' : s.last ? `${NAME[hard(s)]}가\n어려워요` : '뭘 보고\n공부할까요?', cx, 122, cx - 2, 176, 19);
+  if (s.last) { exam.strip(g, s.last, face, 99, 461); pill(g, lite ? `지난 시험 ${exam.score(s.last)} / ${s.last.r.length}` : `지난 시험 결과 ${exam.score(s.last)} / ${s.last.r.length} · ✕는 AI가 틀린 사진`, 350, 403, '#b91c1c', 18); } else { const k = Math.min(1, count(s) / LIMIT[s.i]); tx(g, ready(s) ? '이제 시험을 보게 해 주세요' : `공부할 사진 ${LIMIT[s.i]}장 고르기`, 350, 424, 24, '#5b4a2e'); fill(g, box(180, 450, 340, 18, 9), '#cdbd9c'); if (k) fill(g, box(180, 450, 340 * k, 18, 9), '#d2562a'); }
 }
 export const still = (i, f) => g => { const s = fresh(i); if (f) f(s); draw(g, s, 1.3); };
