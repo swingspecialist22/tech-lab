@@ -2,7 +2,7 @@
    page.js 위에 얹는다: 판마다 별 하나, 등급, 안내 창, 오른쪽 칸, 끌기·누르기, 다시 보기.
    게임 파일이 내보내는 것: NAMES, fresh(판, 기억), tick(s, dt, api), view(s, 하는 중) → { ctl, run, off }, chip(s), act{}, run(s, api), draw(g, s, T)
    선택: swipe(s) 끌기를 쓰는지, down/move/up, again(s) 다시 볼 장면이 있는지, replay(s), key(s, 자판)
-   o: { prefix, missions, games, ranks, tall, talk, msg }  msg[미션]: 알림 자리 'up' 또는 'low' */
+   o: { prefix, missions, games, ranks, tall, talk, msg }  msg[미션]: 알림 자리 'up' 또는 'low'. 판마다 다르면 배열 */
 import { $, clamp, makePage } from './page.js';
 import { guide, guiding, guideWhenFree } from '../guide.js';
 import { W, H, begin, tiny } from '../mat/art.js';
@@ -25,7 +25,7 @@ export function makeRounds(o) {
     if (!seen[k]) guideWhenFree(() => talk(o.talk[k][0]), () => S && S.k === k && !S.i && !seen[k] && (seen[k] = 1));
   }
   function round(i) { S = { k: S.k, star: S.star, mem: S.mem, i, stage: 'edit', g: G.fresh(i, S.mem) }; grab = null; say(''); look(); rank(); view(); }
-  function look() { cv.classList.toggle('swipe', !!(G.swipe && G.swipe(S.g))); for (const c of ['up', 'low']) $('work').classList.toggle(c, (o.msg || {})[S.k] === c); }
+  function look() { cv.classList.toggle('swipe', !!(G.swipe && G.swipe(S.g))); for (const c of ['up', 'low']) $('work').classList.toggle(c, [].concat((o.msg || {})[S.k])[Array.isArray((o.msg || {})[S.k]) ? S.i : 0] === c); }
   function finish(star, msg, all, mine) {
     S.stage = 'ok'; S.star[S.i] = !!star; grab = null;
     if (S.i < 2) say(`${msg} ${star ? '⭐ 별을 받았어요!' : ''}`, 'ok');
